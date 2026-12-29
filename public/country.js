@@ -94,7 +94,9 @@ function showHackathons({ hackathons, hackathonTotal }) {
 
 function showMap({ known }, code) {
   const reading = byId("country-reading");
-  const hint = "Click a nearby country to open its page.";
+  const hint = matchMedia("(hover: none)").matches
+    ? "Tap a nearby country to see its name, and tap it again to open its page."
+    : "Click a nearby country to open its page.";
   reading.textContent = hint;
   drawRegion(byId("country-map"), code, new Set(known), {
     onPoint: (other) => {

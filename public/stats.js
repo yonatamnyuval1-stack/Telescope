@@ -73,7 +73,9 @@ function showCountries(countries) {
   draw(false);
 
   const reading = byId("map-reading");
-  const hint = "Point at a country to see its projects, or click it to open its page.";
+  const hint = matchMedia("(hover: none)").matches
+    ? "Tap a country to see its projects, and tap it again to open its page."
+    : "Point at a country to see its projects, or click it to open its page.";
   reading.textContent = hint;
   drawMap(byId("map"), countries, {
     onPoint: (country) => {

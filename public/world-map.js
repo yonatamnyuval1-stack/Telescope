@@ -30,14 +30,29 @@ export async function drawMap(holder, countries, { onPoint, onOpen }) {
     if (known.has(code)) svg.append(area("circle", { cx: x, cy: y, r: 3.5 }, known.get(code), most));
   }
 
-  const countryAt = (event) => known.get(event.target.dataset?.code);
-  svg.addEventListener("pointermove", (event) => onPoint(countryAt(event)));
-  svg.addEventListener("pointerleave", () => onPoint());
-  svg.addEventListener("click", (event) => {
-    const country = countryAt(event);
-    if (country) onOpen(country);
-  });
+  watch(svg, (code) => onPoint(known.get(code)), (code) => onOpen(known.get(code)));
   holder.replaceChildren(svg);
+  // On a phone the map is wider than its place, and starts from the middle.
+  holder.scrollLeft = (holder.scrollWidth - holder.clientWidth) / 2;
+}
+
+// A mouse points first and then clicks. A finger can only tap, so its first tap points and its second one opens.
+function watch(svg, onPoint, onOpen) {
+  const codeAt = (event) => event.target.dataset?.code;
+  let tapped;
+  svg.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch") onPoint(codeAt(event));
+  });
+  svg.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch") onPoint();
+  });
+  svg.addEventListener("click", (event) => {
+    const code = codeAt(event);
+    if (event.pointerType === "touch" && code !== tapped) {
+      tapped = code;
+      onPoint(code);
+    } else if (code) onOpen(code);
+  });
 }
 
 function area(name, attributes, country, most) {
@@ -70,12 +85,7 @@ export async function drawRegion(holder, code, known, { onPoint, onOpen }) {
     if (known.has(other)) draw("circle", { cx: x, cy: y, r: view.width / (other === code ? 45 : 90) }, other);
   }
 
-  const codeAt = (event) => event.target.dataset?.code;
-  svg.addEventListener("pointermove", (event) => onPoint(codeAt(event)));
-  svg.addEventListener("pointerleave", () => onPoint());
-  svg.addEventListener("click", (event) => {
-    if (codeAt(event)) onOpen(codeAt(event));
-  });
+  watch(svg, onPoint, onOpen);
 }
 
 // Far-away islands would shrink the country itself, so only its larger parts set the frame.

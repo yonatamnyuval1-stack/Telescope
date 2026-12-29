@@ -62,7 +62,11 @@ function dayCell(day, next) {
   const number = document.createElement("time");
   number.dateTime = date;
   number.textContent = new Date(day).getUTCDate();
-  cell.append(number);
+  // Only a phone shows it, where the month is a list without columns.
+  const weekday = document.createElement("span");
+  weekday.className = "month-weekday";
+  weekday.textContent = new Date(day).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+  cell.append(weekday, number);
   cell.className = "month-day";
   if (day === today()) cell.setAttribute("aria-current", "date");
 

@@ -34,6 +34,7 @@ async function openPage() {
   const tab = section === "countries" ? "/stats" : `/${section}`;
   document.querySelector(`a.menu-tab[href="${tab}"]`)?.setAttribute("aria-current", "page");
   document.getElementById("menu").hidden = false;
+  import("/menu.js").then(({ startMenu }) => startMenu());
   import("/search.js").then(({ startSearch }) => startSearch());
   if (location.pathname === "/") {
     const { showHome } = await import("/home.js");
