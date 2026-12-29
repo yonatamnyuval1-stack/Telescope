@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-start">
+        <div class="identity">
+          <p id="official-name"></p>
+          <p id="slack-name"></p>
+          <p id="slack-display-name"></p>
+          <p id="slack-id"></p>
+        </div>
+        <form id="search" class="search" role="search" hidden>
+          <!-- "search" from @hackclub/icons -->
+          <svg viewBox="6 6 20 20" aria-hidden="true">
+            <path d="M14,9c-2.761,0 -5,2.239 -5,5c0,2.761 2.239,5 5,5c1.387,0 2.641,-0.564 3.548,-1.477c0.899,-0.905 1.452,-2.148 1.452,-3.523c0,-2.761 -2.239,-5 -5,-5Zm-7,5c0,-3.866 3.134,-7 7,-7c3.866,0 7,3.134 7,7c0,1.257 -0.332,2.436 -0.912,3.456c-0.244,0.431 -0.212,0.981 0.137,1.332l3.984,4.007c0.389,0.391 0.388,1.025 -0.004,1.414c-0.392,0.389 -1.025,0.388 -1.414,-0.004l-3.97,-3.992c-0.352,-0.354 -0.908,-0.387 -1.341,-0.138c-1.025,0.588 -2.214,0.925 -3.48,0.925c-3.866,0 -7,-3.134 -7,-7Z" />
+          </svg>
+          <input id="search-input" type="search" role="combobox" aria-label="Search programs, projects, hackathons and countries" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" placeholder="Search" maxlength="100" autocomplete="off" />
+          <div id="search-panel" class="search-panel" hidden>
+            <p id="search-status" class="search-status" role="status"></p>
+            <div id="search-list" role="listbox" aria-label="Search results"></div>
+          </div>
+        </form>
+      </div>
+      <h1 id="dashboard-name"></h1>
+      <div class="actions">
+        <button type="button" id="settings-open" class="icon-button" aria-label="Settings" aria-haspopup="dialog">
+          <!-- "settings" from @hackclub/icons -->
+          <svg viewBox="4.5 4.5 23 23" aria-hidden="true">
+            <path id="settings-icon" d="M9.752,9.489l2.302,0.705c0.552,-0.373 1.161,-0.669 1.81,-0.873l0.885,-2.239c0.397,-0.054 0.803,-0.082 1.216,-0.082c0.413,0 0.819,0.028 1.217,0.082l0.884,2.239c0.649,0.204 1.258,0.5 1.81,0.873l2.302,-0.705c0.588,0.56 1.1,1.2 1.519,1.901l-1.2,2.088c0.238,0.616 0.391,1.274 0.446,1.959l1.987,1.361c-0.073,0.828 -0.257,1.624 -0.539,2.372l-2.383,0.364c-0.341,0.583 -0.764,1.111 -1.253,1.57l0.176,2.403c-0.673,0.446 -1.408,0.804 -2.191,1.057l-1.77,-1.636c-0.328,0.048 -0.664,0.072 -1.005,0.072c-0.341,0 -0.676,-0.024 -1.005,-0.072l-1.77,1.636c-0.782,-0.253 -1.518,-0.611 -2.19,-1.057l0.175,-2.403c-0.489,-0.459 -0.912,-0.987 -1.253,-1.57l-2.383,-0.364c-0.281,-0.748 -0.466,-1.544 -0.539,-2.372l1.987,-1.361c0.055,-0.685 0.208,-1.343 0.446,-1.959l-1.199,-2.088c0.419,-0.701 0.93,-1.341 1.518,-1.901Zm6.213,10.511c2.209,0 4,-1.791 4,-4c0,-2.209 -1.791,-4 -4,-4c-2.209,0 -4,1.791 -4,4c0,2.209 1.791,4 4,4Z" />
+          </svg>
+        </button>
+        <button type="button" id="news-open" class="icon-button" aria-label="Notifications" aria-haspopup="dialog">
+          <!-- "bell-fill" from @hackclub/icons -->
+          <svg viewBox="3 3.500 26 26" aria-hidden="true">
+            <path d="M24.209,18.074c-0.597,-1.324 -1.209,-2.18 -1.209,-3.574c0,-6.5 -4.5,-7.5 -7,-7.5c-2.5,0 -7,1 -7,7.5c0,1.395 -0.498,2 -1.209,3.576c-2.672,5.924 2.209,5.924 8.209,5.924c6,0 10.882,0 8.209,-5.926Z" /> <path d="M17.449,6.081c0.293,0.037 0.57,-0.176 0.511,-0.465c-0.184,-0.904 -0.995,-1.616 -1.96,-1.616c-0.966,0 -1.776,0.712 -1.96,1.616c-0.059,0.289 0.218,0.502 0.511,0.465c0.955,-0.122 1.943,-0.122 2.898,0Z" /> <path d="M12.963,24.911c-0.525,-0.035 -1.01,0.37 -0.84,0.868c0.5,1.466 2.413,2.221 3.877,2.221c1.465,0 3.376,-0.755 3.877,-2.221c0.17,-0.498 -0.315,-0.903 -0.84,-0.868c-0.555,0.037 -1.146,0.575 -1.657,0.795c-0.489,0.212 -1.128,0.294 -1.38,0.294c-0.301,0 -0.935,-0.068 -1.409,-0.274c-0.511,-0.221 -1.073,-0.778 -1.628,-0.815Z" />
+          </svg>
+          <span id="news-count" class="news-count" aria-hidden="true" hidden></span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="page">
+      <nav id="menu" aria-labelledby="menu-title" hidden>
+        <h2 id="menu-title" class="menu-title" aria-label="Menu"><span>M</span><span>e</span><span>n</span><span>u</span></h2>
+        <ul class="menu-list">
+          <li>
+            <a class="menu-tab" href="/">
+              <!-- "home" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16,5c-0.358,0 -0.736,0.149 -0.997,0.264c-0.297,0.13 -0.676,0.326 -1.077,0.555c-0.789,0.451 -1.798,1.102 -2.878,1.864c-2.149,1.518 -4.715,3.572 -6.755,5.61c-0.391,0.39 -0.391,1.024 0,1.414c0.39,0.391 1.024,0.391 1.414,0c1.96,-1.962 4.394,-3.908 6.495,-5.39c1.045,-0.738 1.974,-1.337 2.716,-1.761c0.365,-0.209 0.649,-0.357 0.887,-0.46c0.091,-0.04 0.154,-0.064 0.195,-0.078c0.041,0.014 0.104,0.038 0.194,0.078c0.239,0.103 0.523,0.251 0.888,0.46c0.742,0.424 1.671,1.023 2.716,1.761c2.101,1.482 4.535,3.428 6.495,5.39c0.39,0.391 1.024,0.391 1.414,0c0.391,-0.39 0.391,-1.024 0,-1.414c-2.04,-2.038 -4.606,-4.092 -6.755,-5.61c-1.08,-0.762 -2.089,-1.413 -2.878,-1.864c-0.401,-0.229 -0.78,-0.425 -1.077,-0.555c-0.262,-0.115 -0.639,-0.264 -0.997,-0.264Zm3.934,19.816c0.184,-0.028 0.358,-0.061 0.524,-0.098l0.014,-0.003c0.923,-0.2 1.291,-0.482 1.522,-0.79c0.292,-0.39 0.589,-1.123 0.774,-2.649l0.001,-0.003c0.165,-1.347 0.218,-3.047 0.229,-5.273c0.002,-0.552 0.45,-1 1.002,-1c0.552,0 1,0.448 0.998,1c-0.052,10.061 -1.005,11 -8.998,11c-7.993,0 -8.946,-0.939 -8.998,-11c-0.002,-0.552 0.446,-1 0.998,-1c0.552,0 1,0.448 1.002,1c0.011,2.226 0.064,3.926 0.229,5.273l0.001,0.003c0.185,1.526 0.482,2.259 0.774,2.649c0.231,0.308 0.599,0.59 1.523,0.79l0.013,0.003c0.166,0.037 0.34,0.07 0.524,0.098c-0.049,-0.788 -0.066,-1.718 -0.066,-2.816c0,-5.133 0.4,-6 4,-6c3.6,0 4,0.867 4,6c0,1.098 -0.017,2.028 -0.066,2.816Zm-2.015,0.16c0.062,-0.782 0.081,-1.74 0.081,-2.976c0,-1.258 -0.02,-2.159 -0.105,-2.87l0,-0.002c-0.081,-0.688 -0.196,-0.921 -0.228,-0.973c-0.001,-0.001 -0.001,-0.002 -0.001,-0.003c-0.002,-0.005 -0.007,-0.009 -0.012,-0.009c-0.019,-0.001 -0.042,-0.003 -0.073,-0.009c-0.004,-0.001 -0.009,-0.002 -0.012,-0.003c-0.338,-0.11 -0.751,-0.133 -1.568,-0.131l-0.002,0c-0.817,-0.002 -1.23,0.021 -1.568,0.131c-0.004,0.001 -0.008,0.002 -0.012,0.003c-0.031,0.006 -0.055,0.008 -0.073,0.009c-0.005,0 -0.01,0.004 -0.012,0.009c0,0.002 0,0.002 -0.001,0.003c-0.032,0.052 -0.147,0.285 -0.228,0.973l0,0.002c-0.085,0.711 -0.105,1.612 -0.105,2.87c0,1.236 0.019,2.194 0.08,2.976c0.569,0.018 1.204,0.024 1.92,0.024l0,0c0.715,0 1.35,-0.006 1.919,-0.024Z" />
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/programs">
+              <!-- "explore" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M25.915,15.946c-1.251,0.722 -2.043,1.179 -3.002,0.579l-0.529,0.305l-2.598,1.5c-2.165,1.25 -3.373,1.658 -4.289,1.321l-0.541,0.313l-1.299,0.75c-3.464,2 -5.103,0.286 -5.897,-1.214c-0.795,-1.5 -1.567,-3.715 1.897,-5.715l1.299,-0.75l0.541,-0.312c0.166,-0.962 1.124,-1.804 3.289,-3.054l2.598,-1.5l0.655,-0.378c0.02,-1.166 0.833,-1.636 1.876,-2.238c1.894,-1.093 3.031,-1.75 6.031,3.447c3,5.196 2.242,5.633 -0.031,6.946Zm-2.573,-1.771c-0.471,-0.592 -1.001,-1.418 -1.726,-2.675c-1.412,-2.447 -1.581,-3.388 -1.579,-3.653c0.136,-0.136 0.335,-0.25 0.681,-0.448l0.012,-0.007c0.057,-0.033 0.119,-0.068 0.185,-0.107c0.071,-0.04 0.136,-0.078 0.197,-0.114c0.344,-0.2 0.542,-0.315 0.728,-0.365c0.231,0.131 0.962,0.747 2.374,3.194c0.726,1.256 1.177,2.128 1.454,2.832c0.143,0.347 0.192,0.632 0.215,0.789c-0.16,0.128 -0.392,0.262 -0.753,0.469l-0.001,0.001c-0.067,0.038 -0.138,0.079 -0.214,0.123c-0.076,0.043 -0.147,0.085 -0.213,0.123c-0.361,0.21 -0.593,0.344 -0.784,0.418c-0.124,-0.097 -0.347,-0.283 -0.576,-0.58Zm-1.958,0.923l0.103,-0.06c-0.461,-0.634 -0.984,-1.467 -1.603,-2.538c-0.619,-1.072 -1.062,-1.951 -1.358,-2.68l-0.142,0.081l-2.598,1.5c-1.026,0.591 -1.627,0.989 -2.042,1.377c-0.158,0.133 -0.225,0.228 -0.253,0.28l0,0.001c0.004,0.054 0.015,0.205 0.136,0.475c0.201,0.476 0.528,1.043 0.99,1.843l0.141,0.245c0.463,0.801 0.789,1.367 1.101,1.779c0.174,0.24 0.299,0.325 0.344,0.356l0.001,0c0.059,0.002 0.174,-0.009 0.369,-0.079c0.544,-0.165 1.189,-0.488 2.213,-1.08l2.598,-1.5Zm-9.397,-0.349l-0.031,0.018l-1.299,0.751c-1.398,0.806 -1.539,1.405 -1.566,1.593c-0.045,0.323 0.071,0.763 0.436,1.453c0.306,0.578 0.62,0.88 0.904,0.991c0.196,0.076 0.823,0.236 2.226,-0.573l1.299,-0.75l0.031,-0.019c-0.313,-0.469 -0.643,-1.042 -1.03,-1.711l-0.001,-0.002c-0.387,-0.671 -0.718,-1.244 -0.969,-1.751Z" /><path d="M7.027,22.232c-0.478,0.276 -1.089,0.112 -1.366,-0.366l-1,-1.732c-0.276,-0.479 -0.112,-1.09 0.366,-1.367c0.479,-0.276 1.09,-0.112 1.367,0.367l1,1.732c0.276,0.478 0.112,1.089 -0.367,1.366Z" /><path d="M19.52,20.258c-0.534,0.143 -0.85,0.692 -0.707,1.225l1.279,4.775c0.117,0.438 0.513,0.742 0.966,0.742c0.658,0 1.136,-0.624 0.966,-1.259l-1.28,-4.775c-0.142,-0.534 -0.691,-0.851 -1.224,-0.708Z" /><path d="M16.554,26c0,0.552 -0.448,1 -1,1c-0.553,0 -1,-0.448 -1,-1l0,-3c0,-0.553 0.447,-1 1,-1c0.552,0 1,0.447 1,1l0,3Z" /><path d="M11.822,26.258c-0.117,0.438 -0.514,0.742 -0.966,0.742c-0.658,0 -1.136,-0.624 -0.966,-1.259l0.475,-1.775c0.143,-0.534 0.692,-0.851 1.225,-0.708c0.534,0.143 0.85,0.692 0.707,1.225l-0.475,1.775Z" />
+              </svg>
+              <span>YSWS programs</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/projects">
+              <!-- "photo" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M25.698,22.196c0.248,-1.511 0.302,-3.475 0.302,-6.196c0,-2.716 -0.063,-4.673 -0.324,-6.181c-0.245,-1.442 -0.619,-2.125 -1.019,-2.521c-0.403,-0.397 -1.093,-0.761 -2.534,-0.996c-1.502,-0.249 -3.445,-0.302 -6.123,-0.302c-2.678,0 -4.621,0.053 -6.123,0.302c-1.441,0.235 -2.131,0.599 -2.534,0.996c-0.4,0.396 -0.774,1.079 -1.019,2.521c-0.261,1.508 -0.324,3.465 -0.324,6.181c0,2.721 0.053,4.685 0.302,6.196c0.235,1.45 0.6,2.127 0.987,2.515c0.388,0.387 1.065,0.752 2.515,0.987c1.511,0.249 3.475,0.302 6.196,0.302c2.721,0 4.685,-0.053 6.196,-0.302c1.45,-0.235 2.127,-0.6 2.515,-0.987c0.387,-0.388 0.752,-1.065 0.987,-2.515Zm-9.698,5.804c11,0 12,-1 12,-12c0,-11 -1.169,-12 -12,-12c-10.831,0 -12,1 -12,12c0,11 1,12 12,12Z" /> <path d="M8.556,20.674c-0.706,-0.103 -1.385,0.459 -1.28,1.164c0.06,0.406 0.379,0.72 0.784,0.784c1.958,0.308 4.539,0.378 7.94,0.378c3.4,0 5.982,-0.07 7.939,-0.378c0.406,-0.064 0.724,-0.378 0.785,-0.784c0.105,-0.705 -0.574,-1.267 -1.28,-1.164c-0.038,0.006 -0.077,0.011 -0.116,0.017c-0.001,0 -0.002,0 -0.002,0c-1.802,0.253 -4.143,0.309 -7.326,0.309c0,0 0,0 0,0c-3.183,0 -5.524,-0.056 -7.326,-0.309c0,0 -0.001,0 -0.002,0c-0.039,-0.006 -0.078,-0.011 -0.116,-0.017Z" /> <path d="M11.722,10.034c-0.808,-0.186 -1.612,0.319 -1.798,1.126c-0.045,0.195 -0.049,0.39 -0.019,0.576c0.05,0.307 -0.056,0.664 -0.323,0.825c-0.107,0.065 -0.212,0.133 -0.316,0.204c-0.465,0.319 -1.106,0.201 -1.256,-0.343c-0.149,-0.54 -0.169,-1.125 -0.035,-1.71c0.433,-1.884 2.311,-3.06 4.194,-2.627c1.884,0.432 3.061,2.31 2.628,4.194c-0.055,0.241 -0.134,0.471 -0.234,0.687c-0.268,0.58 -1.007,0.479 -1.431,0.001c-0.052,-0.06 -0.107,-0.118 -0.164,-0.174c-0.208,-0.207 -0.25,-0.546 -0.158,-0.825c0.015,-0.044 0.027,-0.09 0.038,-0.136c0.185,-0.808 -0.319,-1.613 -1.126,-1.798Zm1.5,7.742c0.407,0.341 1.013,0.286 1.352,-0.124c0.251,-0.296 0.501,-0.6 0.752,-0.905l0.001,0c1.088,-1.32 2.208,-2.677 3.551,-3.705c1.424,1.09 2.563,2.484 3.694,3.868l0.001,0.001c0.203,0.248 0.405,0.495 0.609,0.741c0.339,0.41 0.945,0.465 1.352,0.124c0.403,-0.338 0.457,-0.957 0.122,-1.361c-0.216,-0.26 -0.432,-0.524 -0.651,-0.791l-0.007,-0.009c-1.239,-1.514 -2.533,-3.095 -4.108,-4.221c-0.299,-0.211 -0.637,-0.394 -1.012,-0.394c-0.375,0 -0.713,0.183 -1.012,0.394c-1.581,1.13 -2.909,2.754 -4.163,4.287l0,0c-0.203,0.248 -0.405,0.494 -0.604,0.735c-0.34,0.41 -0.285,1.018 0.123,1.36Zm-0.421,-2.606c0.275,-0.312 0.271,-0.778 -0.024,-1.072c-0.231,-0.23 -0.483,-0.464 -0.763,-0.704c-0.299,-0.211 -0.637,-0.394 -1.012,-0.394c-0.375,0 -0.728,0.171 -1.012,0.394c-1.441,1.135 -1.99,2.084 -2.767,3.022c-0.34,0.41 -0.285,1.018 0.123,1.36c0.407,0.341 1.013,0.286 1.352,-0.124c0.802,-1.152 1.292,-1.652 2.304,-2.61c0.089,0.084 0.173,0.165 0.254,0.242c0.42,0.401 1.161,0.321 1.545,-0.114Z" />
+              </svg>
+              <span>Projects</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/hackatime">
+              <!-- "clock" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M26 16c0 5.523-4.477 10-10 10S6 21.523 6 16 10.477 6 16 6s10 4.477 10 10zm2 0c0 6.627-5.373 12-12 12S4 22.627 4 16 9.373 4 16 4s12 5.373 12 12z" /><path d="M15.64 17a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1z" /><path d="M21.702 19.502a1 1 0 0 1-1.366.366l-5.196-3a1 1 0 0 1 1-1.732l5.196 3a1 1 0 0 1 .366 1.366z" />
+              </svg>
+              <span>Hackatime</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/stats">
+              <!-- "analytics" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path transform="translate(9 9)" d="M 8 1C 8 0.447693 8.44772 0 9 0C 9.55228 0 10 0.447693 10 1L 10 13C 10 13.5523 9.55228 14 9 14C 8.44772 14 8 13.5523 8 13L 8 1ZM 5 4C 4.44772 4 4 4.44769 4 5L 4 13C 4 13.5523 4.44772 14 5 14C 5.55228 14 6 13.5523 6 13L 6 5C 6 4.44769 5.55228 4 5 4ZM 1 8C 0.447716 8 0 8.44769 0 9L 0 13C 0 13.5523 0.447716 14 1 14C 1.55228 14 2 13.5523 2 13L 2 9C 2 8.44769 1.55228 8 1 8ZM 13 6C 12.4477 6 12 6.44769 12 7L 12 13C 12 13.5523 12.4477 14 13 14C 13.5523 14 14 13.5523 14 13L 14 7C 14 6.44769 13.5523 6 13 6Z" />
+              </svg>
+              <span>Stats</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/calendar">
+              <!-- "event-check" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M28 16C28 6 26 4 16 4S4 6 4 16s2 12 12 12 12-2 12-12zm-3.664 8.336C25.425 23.247 26 21.1 26 16c0-2.14-.101-3.76-.3-5H6.3C6.1 12.24 6 13.86 6 16c0 5.1.575 7.247 1.664 8.336C8.753 25.425 10.9 26 16 26s7.247-.575 8.336-1.664zM11 8a1 1 0 0 1 1-1h8a1 1 0 0 1 0 2h-8a1 1 0 0 1-1-1z" /><path d="M18.534 15.672L15 19.206l-1.534-1.534a1.001 1.001 0 0 0-1.414 1.414l1.413 1.414-.585-.586 1.399 1.4.013.014a.997.997 0 0 0 .708.293.997.997 0 0 0 .708-.293l.013-.014 4.227-4.228a1 1 0 1 0-1.414-1.414z" />
+              </svg>
+              <span>Calendar</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/hackathons">
+              <!-- "trophy" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M7.11493 9.13734L7.1149 9.1449C7.1149 9.1775 7.11649 9.20994 7.11963 9.24211C7.9256 23.8959 8.39608 23.8929 14.7973 23.8509L15 23.8497V26.8551H10.8649C10.3129 26.8551 9.86493 27.3031 9.86493 27.8551C9.86493 28.4071 10.3129 28.8551 10.8649 28.8551H20.8649C21.4169 28.8551 21.8649 28.4071 21.8649 27.8551C21.8649 27.3031 21.4169 26.8551 20.8649 26.8551H17V23.8504L17.0793 23.8509C23.4893 23.8929 23.9523 23.8959 24.7603 9.18192C24.7928 8.5803 24.2676 8.10711 23.6841 8.14729C23.6611 8.1457 23.6381 8.1449 23.6149 8.1449H8.1149C7.84968 8.1449 7.59533 8.25025 7.40779 8.43779C7.38703 8.45855 7.36728 8.48013 7.34857 8.50245C7.20212 8.67336 7.11284 8.89379 7.11493 9.13734ZM9.17279 10.1449C9.3196 12.7273 9.4588 14.7992 9.63132 16.4689C9.89732 19.0529 10.2193 20.3519 10.5813 21.0349C10.8063 21.4609 11.0033 21.6209 11.6483 21.7359C12.3643 21.8639 13.2633 21.8589 14.6683 21.8509H14.6693C15.5153 21.8443 16.3613 21.8443 17.2073 21.8509H17.2093C18.6133 21.8589 19.5123 21.8639 20.2283 21.7359C20.8733 21.6209 21.0703 21.4609 21.2953 21.0349C21.6573 20.3519 21.9793 19.0529 22.2453 16.4689C22.4178 14.7992 22.5571 12.7273 22.7039 10.1449H9.17279ZM24.7618 22H24.2382C24.4831 21.433 24.6788 20.7689 24.8417 19.999C25.2957 19.9877 25.5883 19.8805 25.7888 19.75C26.0608 19.589 26.1768 19.426 26.3348 19.066C26.6588 18.36 26.7618 17.306 26.7618 16C26.7618 14.694 26.6588 13.64 26.3348 12.934C26.1768 12.574 26.0608 12.411 25.7888 12.25C25.7522 12.2262 25.7126 12.2031 25.6694 12.1813C25.7102 11.5274 25.7506 10.8388 25.7915 10.1137C26.1888 10.2077 26.5539 10.3608 26.8828 10.576C27.4188 10.943 27.8888 11.539 28.1538 12.101C28.6748 13.24 28.7618 14.687 28.7618 16C28.7618 17.313 28.6748 18.76 28.1538 19.899C27.8888 20.461 27.4188 21.058 26.8828 21.424C26.2868 21.814 25.5718 22 24.7618 22ZM7.76177 21.9999H7.23822C6.42822 21.9999 5.71322 21.8139 5.11722 21.4239C4.58122 21.0579 4.11122 20.4609 3.84622 19.8989C3.32522 18.7599 3.23822 17.3129 3.23822 15.9999C3.23822 14.6869 3.32522 13.2399 3.84622 12.1009C4.11122 11.5389 4.58122 10.9429 5.11722 10.5759C5.44608 10.3608 5.81118 10.2077 6.20848 10.1137C6.24937 10.8388 6.28977 11.5274 6.33054 12.1813C6.28742 12.2031 6.24779 12.2261 6.21122 12.2499C5.93922 12.4109 5.82322 12.5739 5.66522 12.9339C5.34122 13.6399 5.23822 14.6939 5.23822 15.9999C5.23822 17.3059 5.34122 18.3599 5.66522 19.0659C5.82322 19.4259 5.93922 19.5889 6.21122 19.7499C6.41169 19.8804 6.70426 19.9877 7.15826 19.999C7.32113 20.7689 7.51689 21.433 7.76177 21.9999Z" />
+              </svg>
+              <span>Hackathons</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/archive">
+              <!-- "archive" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M9.1758 11.8195C8.09068 11.7053 7.60832 11.5566 7.40303 11.4654C7.2561 11.4001 7.22963 11.3599 7.19598 11.2967C7.13108 11.1749 7 10.8233 7 10C7 9.17675 7.13108 8.8251 7.19598 8.70331C7.22963 8.64014 7.2561 8.59992 7.40303 8.53462C7.60832 8.44338 8.09068 8.29472 9.1758 8.18051C10.2418 8.06832 11.7721 8 14 8H18C20.2279 8 21.7582 8.06832 22.8242 8.18051C23.9093 8.29472 24.3917 8.44338 24.597 8.53462C24.7439 8.59992 24.7704 8.64014 24.804 8.70331C24.8689 8.8251 25 9.17675 25 10C25 10.8233 24.8689 11.1749 24.804 11.2967C24.7704 11.3599 24.7439 11.4001 24.597 11.4654C24.3917 11.5566 23.9093 11.7053 22.8242 11.8195C21.7582 11.9317 20.2279 12 18 12H14C11.7721 12 10.2418 11.9317 9.1758 11.8195ZM7 13.4465C6.84684 13.3979 6.71147 13.3467 6.59075 13.293C5.61875 12.861 5 12.007 5 10C5 7.993 5.61875 7.139 6.59075 6.707C7.56275 6.275 9.48425 6 14 6H18C22.5158 6 24.4373 6.275 25.4093 6.707C26.3813 7.139 27 7.993 27 10C27 12.007 26.3813 12.861 25.4093 13.293C25.2885 13.3467 25.1532 13.3979 25 13.4465V15H24.998C24.946 25.061 23.993 26 16 26C8.007 26 7.054 25.061 7.002 15H7V13.4465ZM18 14C20.2363 14 21.8364 13.9326 23 13.812V15H22.998C22.987 17.226 22.934 18.926 22.769 20.273L22.768 20.276C22.583 21.802 22.286 22.535 21.994 22.925C21.763 23.233 21.395 23.515 20.472 23.715L20.458 23.718C20.292 23.755 20.118 23.788 19.934 23.816C19.75 23.844 18.488 23.958 17.919 23.976C17.35 23.994 16.715 24 16 24C15.284 24 14.649 23.994 14.08 23.976C13.511 23.958 12.25 23.844 12.066 23.816C11.882 23.788 11.708 23.755 11.542 23.718L11.529 23.715C10.605 23.515 10.237 23.233 10.006 22.925C9.714 22.535 9.417 21.802 9.232 20.276L9.231 20.273C9.066 18.926 9.013 17.226 9.002 15H9V13.812C10.1636 13.9326 11.7637 14 14 14H18ZM14 16C13.448 16 13 16.448 13 17C13 17.552 13.448 18 14 18H18C18.552 18 19 17.552 19 17C19 16.448 18.552 16 18 16H14Z" />
+              </svg>
+              <span>Archive</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <section id="home" class="content" aria-label="Dashboard" hidden>
+        <p id="home-status" class="page-note" role="status">Loading the dashboard…</p>
+        <div id="home-content" class="wide" hidden>
+          <dl id="home-numbers" class="program-stats home-numbers"></dl>
+          <section id="home-ending" aria-labelledby="home-ending-title">
+            <div class="section-head">
+              <h2 id="home-ending-title" class="section-title">Ending soon</h2>
+              <a href="/programs">All programs</a>
+            </div>
+            <article class="panel ending-first">
+              <div id="ending-art" class="program-art" aria-hidden="true"></div>
+              <div class="ending-about">
+                <p id="ending-left" class="ending-left"></p>
+                <h3 id="ending-name"></h3>
+                <p id="ending-description" class="ending-description"></p>
+                <a id="ending-open" class="program-link">See program</a>
+              </div>
+            </article>
+            <ul id="ending-list" class="program-list"></ul>
+          </section>
+            <section id="home-starting" class="panel" aria-labelledby="home-starting-title">
+              <div class="section-head">
+                <h2 id="home-starting-title">Starting soon</h2>
+                <a href="/calendar">Calendar</a>
+              </div>
+              <ul id="starting-list" class="starting"></ul>
+            </section>
+            <section id="home-week" class="panel" aria-labelledby="home-week-title">
+              <div class="section-head">
+                <h2 id="home-week-title">Last 7 days</h2>
+                <a href="/stats">All stats</a>
+              </div>
+              <dl id="week-facts" class="fact-rows"></dl>
+            </section>
+          <section id="home-projects" aria-labelledby="home-projects-title">
+            <div class="section-head">
+              <h2 id="home-projects-title" class="section-title">New projects</h2>
+              <a href="/projects">All projects</a>
+            </div>
+            <ul id="home-projects-list" class="project-list"></ul>
+          </section>
+          <section id="home-hackathons" aria-labelledby="home-hackathons-title">
+            <div class="section-head">
+              <h2 id="home-hackathons-title" class="section-title">Hackathons now and coming up</h2>
+              <a href="/hackathons">All hackathons</a>
+            </div>
+            <ul id="home-hackathons-list" class="project-list"></ul>
+          </section>
+        </div>
+      </section>
+      <section id="programs" class="content" aria-label="YSWS programs" hidden>
+        <ul class="program-list"></ul>
+        <p id="programs-error" role="status" hidden>Couldn't load the programs. Refresh the page to try again.</p>
+      </section>
+      <section id="projects" class="content" aria-label="Projects" hidden>
+        <form id="project-filters" class="project-filters" role="search">
+          <label class="filter filter-search">Search
+            <input type="search" name="q" placeholder="Name or maker" autocomplete="off" />
+          </label>
+          <label class="filter">Program
+            <select name="program"><option value="">All programs</option></select>
+          </label>
+          <label class="filter">Country
+            <select name="country"><option value="">All countries</option></select>
+          </label>
+          <label class="filter">Hours
+            <select name="hours">
+              <option value="">Any</option>
+              <option value="0-5">Under 5</option>
+              <option value="5-10">5 to 9</option>
+              <option value="10-20">10 to 19</option>
+              <option value="20-50">20 to 49</option>
+              <option value="50-">50 or more</option>
+            </select>
+          </label>
+          <label class="filter">Approved
+            <select name="days">
+              <option value="">Any time</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+          </label>
+          <label class="filter">Sort by
+            <select name="sort">
+              <option value="">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="hours">Most hours</option>
+              <option value="stars">Most stars</option>
+            </select>
+          </label>
+        </form>
+        <div class="projects-summary">
+          <p id="projects-summary" role="status"></p>
+          <button type="button" id="projects-clear" class="text-button" hidden>Clear filters</button>
+        </div>
+        <ul id="projects-list" class="project-list"></ul>
+        <nav id="projects-pages" class="pages" aria-label="Pages of projects"></nav>
+      </section>
+      <template id="project-card">
+        <li class="project">
+          <div class="project-image"><img alt="" loading="lazy" /></div>
+          <div class="project-text">
+            <h3 class="project-title"><a class="project-open" dir="auto"></a></h3>
+            <p class="project-source"></p>
+            <p class="project-approved"></p>
+            <p class="project-description" dir="auto"></p>
+            <p class="project-links"></p>
+          </div>
+        </li>
+      </template>
+      <section id="project" class="content" aria-labelledby="project-title" hidden>
+        <div id="project-dashboard" class="project-dashboard" hidden>
+          <article class="panel project-hero">
+            <div class="project-image"><img id="project-image" alt="" /></div>
+            <div class="project-intro">
+              <h2 id="project-title" dir="auto"></h2>
+              <p id="project-source" class="project-source"></p>
+              <p id="project-description" class="project-about" dir="auto"></p>
+              <div id="project-links" class="program-links"></div>
+            </div>
+          </article>
+          <dl id="project-numbers" class="program-stats"></dl>
+          <div class="project-panels">
+            <div class="project-column">
+              <section class="panel">
+                <h3>Approval</h3>
+                <dl id="project-approval" class="fact-rows"></dl>
+              </section>
+              <section id="project-languages" class="panel" hidden>
+                <h3>Languages</h3>
+                <div class="language-bar" aria-hidden="true"></div>
+                <ul class="language-list"></ul>
+              </section>
+            </div>
+            <section class="panel">
+              <h3>Repo</h3>
+              <p id="project-repo-status" class="panel-note" role="status"></p>
+              <dl id="project-repo" class="fact-rows"></dl>
+            </section>
+          </div>
+          <section id="project-readme" class="panel" hidden>
+            <h3>README</h3>
+            <button type="button" class="program-link">Show README</button>
+            <p class="panel-note" role="status"></p>
+          </section>
+          <section id="project-maker" hidden>
+            <h3 class="section-title"></h3>
+            <ul class="project-list"></ul>
+          </section>
+        </div>
+        <p id="project-error" role="status" hidden>Couldn't load this project. Refresh the page to try again.</p>
+      </section>
+      <section id="program" class="content" aria-labelledby="program-title" hidden>
+        <article class="program-banner">
+          <h2 id="program-title" class="program-art"></h2>
+          <p id="program-countdown" class="program-countdown"></p>
+          <div class="program-info">
+            <p id="program-description" class="program-description"></p>
+            <div class="program-links">
+              <a id="program-website" class="program-link" target="_blank" rel="noopener noreferrer">Open website</a>
+              <a id="program-slack" class="program-link program-link-slack" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+            <dl id="program-facts" class="program-facts"></dl>
+          </div>
+        </article>
+        <dl id="program-stats" class="program-stats" hidden></dl>
+        <p id="program-error" role="status" hidden>Couldn't load this program. Refresh the page to try again.</p>
+      </section>
+      <section id="hackatime" class="content" aria-label="Hackatime" hidden>
+        <div class="wide">
+          <dl id="hackatime-numbers" class="program-stats" hidden></dl>
+          <section class="panel" aria-labelledby="hacking-title">
+            <div class="panel-head">
+              <h2 id="hacking-title">Hacking now</h2>
+              <label class="filter">Country
+                <select id="hacking-country"><option value="">All countries</option></select>
+              </label>
+            </div>
+            <p id="hacking-status" class="panel-note" role="status">Loading from Hackatime…</p>
+            <ul id="hacking-list" class="hackers"></ul>
+            <button type="button" id="hacking-more" class="program-link panel-more" hidden></button>
+          </section>
+          <section class="panel" aria-labelledby="board-title">
+            <div class="panel-head">
+              <h2 id="board-title">Leaderboard</h2>
+              <form id="board-form" class="board-form" role="search">
+                <fieldset class="switch">
+                  <legend>Period</legend>
+                  <label><input type="radio" name="period" value="daily" checked />24 hours</label>
+                  <label><input type="radio" name="period" value="weekly" />7 days</label>
+                </fieldset>
+                <label class="filter">Search
+                  <input type="search" name="q" placeholder="Name" autocomplete="off" />
+                </label>
+              </form>
+            </div>
+            <p id="board-status" class="panel-note" role="status"></p>
+            <table id="board-table" class="board" hidden>
+              <thead class="for-readers">
+                <tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Share of first place</th><th scope="col">Time</th></tr>
+              </thead>
+              <tbody id="board-rows"></tbody>
+            </table>
+            <button type="button" id="board-more" class="program-link panel-more" hidden>Show more</button>
+          </section>
+          <div class="project-panels">
+            <section id="chart-hacking" class="panel chart">
+              <h2>People hacking</h2>
+              <p class="chart-reading"></p>
+              <div class="chart-plot"></div>
+              <p class="chart-times"><span></span><span></span></p>
+            </section>
+            <section id="chart-hours" class="panel chart">
+              <h2>Hours in the last 24 hours</h2>
+              <p class="chart-reading"></p>
+              <div class="chart-plot"></div>
+              <p class="chart-times"><span></span><span></span></p>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="stats" class="content" aria-label="Stats" hidden>
+        <p id="stats-status" class="page-note" role="status">Loading the stats…</p>
+        <div id="stats-content" class="wide" hidden>
+          <dl id="stats-numbers" class="program-stats"></dl>
+          <section class="panel" aria-labelledby="weeks-title">
+            <h2 id="weeks-title">Approved each week</h2>
+            <p id="weeks-reading" class="panel-note"></p>
+            <ol id="weeks" class="weeks"></ol>
+          </section>
+          <section class="panel" aria-labelledby="ranking-title">
+            <div class="panel-head">
+              <h2 id="ranking-title">Programs</h2>
+              <form id="programs-by">
+                <fieldset class="switch">
+                  <legend>Rank by</legend>
+                  <label><input type="radio" name="by" value="projects" checked />Projects</label>
+                  <label><input type="radio" name="by" value="hours" />Hours</label>
+                  <label><input type="radio" name="by" value="average" />Hours per project</label>
+                </fieldset>
+              </form>
+            </div>
+            <p id="programs-note" class="panel-note" role="status"></p>
+            <table class="board">
+              <thead class="for-readers">
+                <tr><th scope="col">Rank</th><th scope="col">Program</th><th scope="col">Share of first place</th><th scope="col">Amount</th></tr>
+              </thead>
+              <tbody id="programs-rows"></tbody>
+            </table>
+            <button type="button" id="programs-more" class="program-link panel-more" hidden></button>
+          </section>
+          <section class="panel" aria-labelledby="countries-title">
+            <h2 id="countries-title">Countries</h2>
+            <p id="map-reading" class="panel-note"></p>
+            <div id="map" class="map"></div>
+            <table class="board">
+              <thead class="for-readers">
+                <tr><th scope="col">Rank</th><th scope="col">Country</th><th scope="col">Share of first place</th><th scope="col">Projects</th></tr>
+              </thead>
+              <tbody id="countries-rows"></tbody>
+            </table>
+            <button type="button" id="countries-more" class="program-link panel-more" hidden></button>
+          </section>
+          <div class="project-panels">
+            <section class="panel" aria-labelledby="hours-title">
+              <h2 id="hours-title">Time spent on a project</h2>
+              <ul id="hour-groups" class="hour-groups"></ul>
+            </section>
+            <section class="panel" aria-labelledby="records-title">
+              <h2 id="records-title">Records</h2>
+              <dl id="records" class="fact-rows"></dl>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="calendar" class="content" aria-label="Calendar" hidden>
+        <p id="calendar-status" class="page-note" role="status">Loading the calendar…</p>
+        <div id="calendar-content" class="wide" hidden>
+          <section class="panel" aria-labelledby="month-title">
+            <div class="panel-head">
+              <h2 id="month-title" aria-live="polite"></h2>
+              <div class="month-controls">
+                <button type="button" id="month-today" class="program-link program-link-slack">Today</button>
+                <button type="button" id="month-previous" class="program-link">Previous</button>
+                <button type="button" id="month-next" class="program-link">Next</button>
+              </div>
+            </div>
+            <p class="legend"><span class="moment moment-starts">Starts</span><span class="moment moment-ends">Ends</span><span class="moment moment-hackathon">Hackathon</span></p>
+            <table class="month">
+              <thead>
+                <tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr>
+              </thead>
+              <tbody id="month-days"></tbody>
+            </table>
+          </section>
+          <section class="panel" aria-labelledby="timeline-title">
+            <h2 id="timeline-title">Running and coming up</h2>
+            <div id="timeline" class="timeline">
+              <div id="timeline-months" class="timeline-months" aria-hidden="true"></div>
+              <div class="timeline-today" aria-hidden="true"><span>Today</span></div>
+              <ul id="timeline-rows"></ul>
+            </div>
+          </section>
+          <section id="endless" class="panel" aria-labelledby="endless-title">
+            <h2 id="endless-title">No end date</h2>
+            <ul id="endless-list" class="endless"></ul>
+          </section>
+        </div>
+      </section>
+      <section id="archive" class="content" aria-label="Archive" hidden>
+        <form id="archive-filters" class="project-filters archive-filters" role="search">
+          <label class="filter">Search
+            <input type="search" name="q" placeholder="Name or description" autocomplete="off" />
+          </label>
+          <label class="filter">Ended in
+            <select name="year"><option value="">Any year</option></select>
+          </label>
+          <label class="filter">What people made
+            <select name="type"><option value="">Anything</option></select>
+          </label>
+          <label class="filter">Sort by
+            <select name="sort">
+              <option value="">Recently ended</option>
+              <option value="oldest">Oldest</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </form>
+        <div class="projects-summary">
+          <p id="archive-summary" role="status">Loading the archive…</p>
+          <button type="button" id="archive-clear" class="text-button" hidden>Clear filters</button>
+        </div>
+        <ul id="archive-list" class="program-list archive-list"></ul>
+        <button type="button" id="archive-more" class="program-link panel-more" hidden></button>
+        <div class="wide">
+          <section id="archive-plain" class="panel archive-plain" aria-labelledby="archive-plain-title" hidden>
+            <h2 id="archive-plain-title">Without a logo</h2>
+            <ul id="archive-plain-list" class="endless"></ul>
+          </section>
+        </div>
+      </section>
+      <section id="hackathons" class="content" aria-label="Hackathons" hidden>
+        <form id="hackathon-filters" class="project-filters archive-filters" role="search">
+          <label class="filter">Search
+            <input type="search" name="q" placeholder="Name or city" autocomplete="off" />
+          </label>
+          <label class="filter">Year
+            <select name="year"><option value="">Any year</option></select>
+          </label>
+          <label class="filter">Country
+            <select name="country"><option value="">All countries</option></select>
+          </label>
+          <label class="filter">Where
+            <select name="format">
+              <option value="">Anywhere</option>
+              <option value="in-person">In person</option>
+              <option value="online">Online</option>
+              <option value="hybrid">Both</option>
+            </select>
+          </label>
+        </form>
+        <div class="projects-summary">
+          <p id="hackathons-summary" role="status">Loading the hackathons…</p>
+          <button type="button" id="hackathons-clear" class="text-button" hidden>Clear filters</button>
+        </div>
+        <div class="wide hackathon-groups">
+          <section id="hackathons-coming" aria-labelledby="hackathons-coming-title" hidden>
+            <h2 id="hackathons-coming-title" class="section-title">Now and coming up</h2>
+            <ul id="hackathons-coming-list" class="project-list"></ul>
+          </section>
+          <section id="hackathons-past" aria-labelledby="hackathons-past-title" hidden>
+            <h2 id="hackathons-past-title" class="section-title">Past hackathons</h2>
+            <ul id="hackathons-past-list" class="project-list"></ul>
+            <button type="button" id="hackathons-more" class="program-link panel-more" hidden></button>
+          </section>
+        </div>
+      </section>
+      <section id="country" class="content" aria-labelledby="country-name" hidden>
+        <p id="country-status" class="page-note" role="status">Loading the country…</p>
+        <div id="country-content" class="wide" hidden>
+          <article class="panel project-hero">
+            <div id="country-map" class="region"></div>
+            <div class="project-intro">
+              <h2 id="country-name"></h2>
+              <p id="country-rank" class="project-about"></p>
+              <div id="country-links" class="program-links"></div>
+              <p id="country-reading" class="panel-note region-reading"></p>
+            </div>
+          </article>
+          <dl id="country-numbers" class="program-stats"></dl>
+          <section id="country-weeks-panel" class="panel" aria-labelledby="country-weeks-title">
+            <h2 id="country-weeks-title">Approved each week</h2>
+            <p id="country-weeks-reading" class="panel-note"></p>
+            <ol id="country-weeks" class="weeks"></ol>
+          </section>
+          <section id="country-programs" class="panel" aria-labelledby="country-programs-title">
+            <h2 id="country-programs-title">Popular programs</h2>
+            <table class="board">
+              <thead class="for-readers">
+                <tr><th scope="col">Rank</th><th scope="col">Program</th><th scope="col">Share of first place</th><th scope="col">Projects</th></tr>
+              </thead>
+              <tbody id="country-programs-rows"></tbody>
+            </table>
+            <button type="button" id="country-programs-more" class="program-link panel-more" hidden></button>
+          </section>
+          <section id="country-latest" aria-labelledby="country-latest-title">
+            <h2 id="country-latest-title" class="section-title">Latest projects</h2>
+            <ul id="country-latest-list" class="project-list"></ul>
+          </section>
+          <section id="country-hackathons" aria-labelledby="country-hackathons-title">
+            <h2 id="country-hackathons-title" class="section-title"></h2>
+            <ul id="country-hackathons-list" class="project-list"></ul>
+          </section>
+        </div>
+      </section>
+      <template id="program-settings">
+        <button type="button" class="program-settings">
+          <svg viewBox="4.5 4.5 23 23" aria-hidden="true"><use href="#settings-icon" /></svg>
+        </button>
+      </template>
+      </div>
+      <section id="welcome" class="welcome" aria-labelledby="welcome-title" hidden>
+        <h2 id="welcome-title" class="welcome-title">See what's happening in Hack Club</h2>
+        <p class="welcome-about">Programs, projects, hackathons and stats from all of Hack Club, in one place.</p>
+        <p id="auth-retry" class="welcome-error" role="alert" hidden>The login didn't finish. Please try again.</p>
+        <a class="program-link welcome-login" href="/auth/login">Continue with Hack Club</a>
+        <dl id="welcome-numbers" class="program-stats"></dl>
+      </section>
+      <section id="setup" class="welcome" aria-labelledby="setup-title" hidden>
+        <h2 id="setup-title" class="welcome-title">Name your dashboard</h2>
+        <p class="welcome-about">It appears at the top of every page. You can change it later in Settings.</p>
+        <form id="setup-form" class="setup-form">
+          <label class="filter">Dashboard name
+            <input id="dashboard-name-input" name="dashboardName" maxlength="48" required autocomplete="off" />
+          </label>
+          <button type="submit" class="program-link">Continue</button>
+        </form>
+        <p id="setup-status" class="welcome-error" role="alert"></p>
+      </section>
+    </main>
+    <dialog id="settings" class="window" aria-labelledby="settings-title">
+      <div class="window-body">
+        <div class="section-head">
+          <h2 id="settings-title">Settings</h2>
+          <button type="button" data-close class="window-icon" aria-label="Close">
+            <!-- "view-close" from @hackclub/icons -->
+            <svg viewBox="8 8 16.200 16.200" aria-hidden="true"><path d="M11.121,9.707c-0.39,-0.391 -1.024,-0.391 -1.414,0c-0.391,0.39 -0.391,1.024 0,1.414l4.95,4.95l-4.95,4.95c-0.391,0.39 -0.391,1.023 0,1.414c0.39,0.39 1.024,0.39 1.414,0l4.95,-4.95l4.95,4.95c0.39,0.39 1.023,0.39 1.414,0c0.39,-0.391 0.39,-1.024 0,-1.414l-4.95,-4.95l4.95,-4.95c0.39,-0.39 0.39,-1.024 0,-1.414c-0.391,-0.391 -1.024,-0.391 -1.414,0l-4.95,4.95l-4.95,-4.95Z" /></svg>
+          </button>
+        </div>
+        <div id="settings-personal">
+          <form id="settings-name" class="settings-name">
+            <label class="filter">Dashboard name
+              <input name="dashboardName" maxlength="48" required autocomplete="off" />
+            </label>
+            <button type="submit" class="program-link">Save</button>
+          </form>
+          <h3 id="settings-parts-title">On the dashboard</h3>
+          <ul id="settings-parts" class="settings-parts" aria-labelledby="settings-parts-title"></ul>
+          <p id="settings-status" class="settings-status" role="status"></p>
+        </div>
+        <details id="settings-about">
+          <summary>About</summary>
+          <p>Where everything here comes from, and how often it is updated:</p>
+          <dl class="fact-rows">
+            <div><dt>Programs and dates</dt><dd><a href="https://hackclub.com/api/v1/docs" target="_blank" rel="noopener noreferrer">Events API</a>, every 5 minutes</dd></div>
+            <div><dt>Approved projects</dt><dd><a href="https://ships.hackclub.com" target="_blank" rel="noopener noreferrer">Ships</a>, every hour, about the last 90 days</dd></div>
+            <div><dt>People and hours</dt><dd><a href="https://hackatime.hackclub.com" target="_blank" rel="noopener noreferrer">Hackatime</a>, every 5 minutes</dd></div>
+            <div><dt>Hackathons</dt><dd><a href="https://hackathons.hackclub.com" target="_blank" rel="noopener noreferrer">Hack Club Hackathons</a>, every hour</dd></div>
+            <div><dt>Repo details</dt><dd><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>, once a day</dd></div>
+            <div><dt>Drawings</dt><dd><a href="https://github.com/hackclub/site" target="_blank" rel="noopener noreferrer">hackclub.com</a>, GPL-3.0</dd></div>
+            <div><dt>Icons</dt><dd><a href="https://github.com/hackclub/icons" target="_blank" rel="noopener noreferrer">Hack Club Icons</a></dd></div>
+            <div><dt>Map</dt><dd><a href="https://www.naturalearthdata.com" target="_blank" rel="noopener noreferrer">Natural Earth</a></dd></div>
+          </dl>
+        </details>
+        <a id="settings-logout" class="program-link program-link-slack" href="/auth/logout">Log out</a>
+      </div>
+    </dialog>
+    <dialog id="news" class="window" aria-labelledby="news-title">
+      <div class="window-body">
+        <div class="section-head">
+          <h2 id="news-title">What's new</h2>
+          <button type="button" data-close class="window-icon" aria-label="Close">
+            <!-- "view-close" from @hackclub/icons -->
+            <svg viewBox="8 8 16.200 16.200" aria-hidden="true"><path d="M11.121,9.707c-0.39,-0.391 -1.024,-0.391 -1.414,0c-0.391,0.39 -0.391,1.024 0,1.414l4.95,4.95l-4.95,4.95c-0.391,0.39 -0.391,1.023 0,1.414c0.39,0.39 1.024,0.39 1.414,0l4.95,-4.95l4.95,4.95c0.39,0.39 1.023,0.39 1.414,0c0.39,-0.391 0.39,-1.024 0,-1.414l-4.95,-4.95l4.95,-4.95c0.39,-0.39 0.39,-1.024 0,-1.414c-0.391,-0.391 -1.024,-0.391 -1.414,0l-4.95,4.95l-4.95,-4.95Z" /></svg>
+          </button>
+        </div>
+        <p id="news-status" class="news-status" role="status">Loading…</p>
+        <ul id="news-list" class="news-list"></ul>
+      </div>
+    </dialog>
+    <div id="follow" class="follow" popover>
+      <form>
+        <fieldset>
+          <legend></legend>
+          <label><input type="radio" name="notify" value="normal" /><span>Normal<small>News about it together with the others</small></span></label>
+          <label><input type="radio" name="notify" value="follow" /><span>Follow<small>Always first in the bell</small></span></label>
+          <label><input type="radio" name="notify" value="mute" /><span>Mute<small>Nothing about it in the bell</small></span></label>
+        </fieldset>
+        <p class="settings-status" role="status"></p>
+      </form>
+    </div>
+    <template id="settings-part">
+      <li>
+        <label><input type="checkbox" /><span></span></label>
+        <button type="button" class="window-icon" data-move="up">
+          <!-- "up-caret" from @hackclub/icons -->
+          <svg viewBox="5 5.500 21 21" aria-hidden="true"><path d="M7.4849 20.3931C7.90917 20.7467 8.53973 20.6894 8.8933 20.2651C10.2702 18.62 13.6548 14.7995 15.3751 13.4905C17.1243 14.8215 20.46 18.5905 21.8569 20.2651C22.2104 20.6894 22.841 20.7467 23.2653 20.3931C23.6895 20.0396 23.7465 19.4086 23.393 18.9843C21.8613 17.1447 18.4 13.1847 16.4286 11.7835C16.1173 11.5653 15.7652 11.3749 15.3751 11.3749C14.9849 11.3749 14.6328 11.5653 14.3216 11.7835C12.3899 13.1564 8.8602 17.1828 7.35791 18.9835L7.35686 18.9847C7.0033 19.409 7.06062 20.0396 7.4849 20.3931Z" /></svg>
+        </button>
+        <button type="button" class="window-icon" data-move="down">
+          <svg viewBox="5 5.500 21 21" aria-hidden="true"><path d="M7.4849 20.3931C7.90917 20.7467 8.53973 20.6894 8.8933 20.2651C10.2702 18.62 13.6548 14.7995 15.3751 13.4905C17.1243 14.8215 20.46 18.5905 21.8569 20.2651C22.2104 20.6894 22.841 20.7467 23.2653 20.3931C23.6895 20.0396 23.7465 19.4086 23.393 18.9843C21.8613 17.1447 18.4 13.1847 16.4286 11.7835C16.1173 11.5653 15.7652 11.3749 15.3751 11.3749C14.9849 11.3749 14.6328 11.5653 14.3216 11.7835C12.3899 13.1564 8.8602 17.1828 7.35791 18.9835L7.35686 18.9847C7.0033 19.409 7.06062 20.0396 7.4849 20.3931Z" /></svg>
+        </button>
+      </li>
+    </template>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

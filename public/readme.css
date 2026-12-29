@@ -1,0 +1,73 @@
+@font-face {
+  font-family: "Gabarito";
+  src: url("/fonts/gabarito-latin.woff2") format("woff2");
+  font-weight: 400 900;
+}
+
+html {
+  overflow-y: hidden;
+}
+
+body {
+  display: flow-root;
+  margin: 0;
+  color: #1f2d3d;
+  font: 500 17px/1.55 "Gabarito", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 1.2em 0 0.5em;
+  line-height: 1.2;
+}
+
+a {
+  color: #c4213a;
+}
+
+/* GitHub's link icon beside each heading */
+.anchor {
+  display: none;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+svg {
+  max-width: 1em;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 14px;
+  border-radius: 10px;
+  background: #faf3f4;
+}
+
+code {
+  font-size: 0.9em;
+}
+
+table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 12px;
+  border: 1px solid #e5d5d8;
+}
+
+blockquote {
+  margin: 1em 0;
+  padding: 0 1em;
+  color: #5b6b7c;
+}
