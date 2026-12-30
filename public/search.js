@@ -1,10 +1,22 @@
 import { whereabouts } from "/hackathon-card.js";
-import { count, countdown, formatDate, getJson, textLink } from "/helpers.js";
+import { count, countdown, dollars, formatDate, getJson, textLink } from "/helpers.js";
 import { projectName } from "/project-card.js";
 
-const TITLES = { programs: "Programs", countries: "Countries", hackathons: "Hackathons", projects: "Projects" };
+const TITLES = {
+  programs: "Programs",
+  countries: "Countries",
+  hackathons: "Hackathons",
+  projects: "Projects",
+  repos: "Hack Club's repos",
+  organizations: "Organizations on HCB",
+};
 // These kinds have a page that can show the whole search.
-const SEE_ALL = { projects: "project", hackathons: "hackathon" };
+const SEE_ALL = {
+  projects: { one: "project", page: "/projects" },
+  hackathons: { one: "hackathon", page: "/hackathons" },
+  repos: { one: "repo", page: "/open-source" },
+  organizations: { one: "organization", page: "/money" },
+};
 const SHORTEST = 2;
 
 const byId = (id) => document.getElementById(id);
@@ -87,7 +99,8 @@ function groupOf({ kind, total, items }, wanted) {
   title.textContent = TITLES[kind];
   group.append(title, ...items.map(optionFor[kind]));
   if (SEE_ALL[kind] && total > items.length) {
-    const all = option(`See all ${count(total, SEE_ALL[kind])}`, "", `/${kind}?${new URLSearchParams({ q: wanted })}`);
+    const { one, page } = SEE_ALL[kind];
+    const all = option(`See all ${count(total, one)}`, "", `${page}?${new URLSearchParams({ q: wanted })}`);
     all.classList.add("search-all");
     group.append(all);
   }
@@ -102,6 +115,8 @@ const optionFor = {
     option(hackathon.name, `${formatDate(hackathon.start)}, ${whereabouts(hackathon)}`, hackathon.address),
   projects: (project) =>
     option(projectName(project), [...project.authors, project.program].join(", "), `/projects/${project.id}`),
+  repos: (repo) => option(repo.name, repo.description, repo.address),
+  organizations: (organization) => option(organization.name, `${dollars(organization.left)} balance`, organization.address),
 };
 
 function programTiming({ status: stage, start, end }) {

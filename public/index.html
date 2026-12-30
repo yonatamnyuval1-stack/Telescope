@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dashboard</title>
+    <title>Telescope</title>
+    <meta name="description" content="Programs, projects, hackathons and stats from all of Hack Club, in one place." />
+    <meta name="theme-color" content="#ec3750" />
+    <link rel="icon" href="/images/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/images/icon-180.png" />
+    <!-- What a shared link looks like. The server fills in the site's address, because the picture needs a full one. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Telescope" />
+    <meta property="og:title" content="See what's happening in Hack Club" />
+    <meta property="og:description" content="Programs, projects, hackathons and stats from all of Hack Club, in one place." />
+    <meta property="og:image" content="{{APP_URL}}/images/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -24,7 +37,7 @@
           <svg viewBox="6 6 20 20" aria-hidden="true">
             <path d="M14,9c-2.761,0 -5,2.239 -5,5c0,2.761 2.239,5 5,5c1.387,0 2.641,-0.564 3.548,-1.477c0.899,-0.905 1.452,-2.148 1.452,-3.523c0,-2.761 -2.239,-5 -5,-5Zm-7,5c0,-3.866 3.134,-7 7,-7c3.866,0 7,3.134 7,7c0,1.257 -0.332,2.436 -0.912,3.456c-0.244,0.431 -0.212,0.981 0.137,1.332l3.984,4.007c0.389,0.391 0.388,1.025 -0.004,1.414c-0.392,0.389 -1.025,0.388 -1.414,-0.004l-3.97,-3.992c-0.352,-0.354 -0.908,-0.387 -1.341,-0.138c-1.025,0.588 -2.214,0.925 -3.48,0.925c-3.866,0 -7,-3.134 -7,-7Z" />
           </svg>
-          <input id="search-input" type="search" role="combobox" aria-label="Search programs, projects, hackathons and countries" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" placeholder="Search" maxlength="100" autocomplete="off" />
+          <input id="search-input" type="search" role="combobox" aria-label="Search everything" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" placeholder="Search" maxlength="100" autocomplete="off" />
           <div id="search-panel" class="search-panel" hidden>
             <p id="search-status" class="search-status" role="status"></p>
             <div id="search-list" role="listbox" aria-label="Search results"></div>
@@ -114,6 +127,24 @@
                 <path d="M7.11493 9.13734L7.1149 9.1449C7.1149 9.1775 7.11649 9.20994 7.11963 9.24211C7.9256 23.8959 8.39608 23.8929 14.7973 23.8509L15 23.8497V26.8551H10.8649C10.3129 26.8551 9.86493 27.3031 9.86493 27.8551C9.86493 28.4071 10.3129 28.8551 10.8649 28.8551H20.8649C21.4169 28.8551 21.8649 28.4071 21.8649 27.8551C21.8649 27.3031 21.4169 26.8551 20.8649 26.8551H17V23.8504L17.0793 23.8509C23.4893 23.8929 23.9523 23.8959 24.7603 9.18192C24.7928 8.5803 24.2676 8.10711 23.6841 8.14729C23.6611 8.1457 23.6381 8.1449 23.6149 8.1449H8.1149C7.84968 8.1449 7.59533 8.25025 7.40779 8.43779C7.38703 8.45855 7.36728 8.48013 7.34857 8.50245C7.20212 8.67336 7.11284 8.89379 7.11493 9.13734ZM9.17279 10.1449C9.3196 12.7273 9.4588 14.7992 9.63132 16.4689C9.89732 19.0529 10.2193 20.3519 10.5813 21.0349C10.8063 21.4609 11.0033 21.6209 11.6483 21.7359C12.3643 21.8639 13.2633 21.8589 14.6683 21.8509H14.6693C15.5153 21.8443 16.3613 21.8443 17.2073 21.8509H17.2093C18.6133 21.8589 19.5123 21.8639 20.2283 21.7359C20.8733 21.6209 21.0703 21.4609 21.2953 21.0349C21.6573 20.3519 21.9793 19.0529 22.2453 16.4689C22.4178 14.7992 22.5571 12.7273 22.7039 10.1449H9.17279ZM24.7618 22H24.2382C24.4831 21.433 24.6788 20.7689 24.8417 19.999C25.2957 19.9877 25.5883 19.8805 25.7888 19.75C26.0608 19.589 26.1768 19.426 26.3348 19.066C26.6588 18.36 26.7618 17.306 26.7618 16C26.7618 14.694 26.6588 13.64 26.3348 12.934C26.1768 12.574 26.0608 12.411 25.7888 12.25C25.7522 12.2262 25.7126 12.2031 25.6694 12.1813C25.7102 11.5274 25.7506 10.8388 25.7915 10.1137C26.1888 10.2077 26.5539 10.3608 26.8828 10.576C27.4188 10.943 27.8888 11.539 28.1538 12.101C28.6748 13.24 28.7618 14.687 28.7618 16C28.7618 17.313 28.6748 18.76 28.1538 19.899C27.8888 20.461 27.4188 21.058 26.8828 21.424C26.2868 21.814 25.5718 22 24.7618 22ZM7.76177 21.9999H7.23822C6.42822 21.9999 5.71322 21.8139 5.11722 21.4239C4.58122 21.0579 4.11122 20.4609 3.84622 19.8989C3.32522 18.7599 3.23822 17.3129 3.23822 15.9999C3.23822 14.6869 3.32522 13.2399 3.84622 12.1009C4.11122 11.5389 4.58122 10.9429 5.11722 10.5759C5.44608 10.3608 5.81118 10.2077 6.20848 10.1137C6.24937 10.8388 6.28977 11.5274 6.33054 12.1813C6.28742 12.2031 6.24779 12.2261 6.21122 12.2499C5.93922 12.4109 5.82322 12.5739 5.66522 12.9339C5.34122 13.6399 5.23822 14.6939 5.23822 15.9999C5.23822 17.3059 5.34122 18.3599 5.66522 19.0659C5.82322 19.4259 5.93922 19.5889 6.21122 19.7499C6.41169 19.8804 6.70426 19.9877 7.15826 19.999C7.32113 20.7689 7.51689 21.433 7.76177 21.9999Z" />
               </svg>
               <span>Hackathons</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/open-source">
+              <!-- "github" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 6C21.1 6 23.247 6.576 24.336 7.665C25.425 8.754 26 10.9 26 16C26 21.1 25.425 23.247 24.336 24.336C23.247 25.425 21.1 26 16 26C10.9 26 8.753 25.425 7.664 24.336C6.575 23.247 6 21.1 6 16C6 10.9 6.575 8.753 7.664 7.665C8.753 6.576 10.9 6 16 6ZM28 16C28 6 26 4 16 4C6 4 4 6 4 16C4 26 6 28 16 28C26 28 28 26 28 16Z" /><path d="M13.313 23.948C13.318 24.831 13.328 27.397 13.328 27.647H18.742C18.742 27.532 18.743 27.122 18.745 26.573C18.749 25.464 18.755 23.791 18.755 22.845C18.755 21.858 18.406 21.212 18.014 20.885C20.447 20.624 23 19.729 23 15.664C23 14.509 22.577 13.565 21.877 12.825C21.99 12.557 22.365 11.481 21.769 10.025C21.769 10.025 20.854 9.74 18.769 11.109C17.896 10.874 16.962 10.757 16.035 10.753C15.106 10.757 14.172 10.874 13.301 11.109C11.215 9.74 10.298 10.025 10.298 10.025C9.704 11.481 10.078 12.557 10.191 12.825C9.493 13.565 9.067 14.509 9.067 15.664C9.067 19.719 11.616 20.627 14.041 20.894C13.729 21.158 13.447 21.625 13.348 22.308C12.726 22.579 11.144 23.046 10.17 21.429C10.17 21.429 9.593 20.413 8.497 20.338C8.497 20.338 7.431 20.325 8.422 20.981C8.422 20.981 9.138 21.307 9.635 22.529C9.635 22.529 10.276 24.587 13.313 23.948Z" />
+              </svg>
+              <span>Open source</span>
+            </a>
+          </li>
+          <li>
+            <a class="menu-tab" href="/money">
+              <!-- "bank-account" from @hackclub/icons -->
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16.194 8.096A2.397 2.397 0 0 0 16 8.018V6c.358 0 .735.149.997.264.297.13.676.326 1.077.555a37.817 37.817 0 0 1 2.878 1.864c2.15 1.518 2.548 1.817 4.755 3.61a.999.999 0 1 1-1.414 1.414C22 12 21.9 11.799 19.798 10.317a35.088 35.088 0 0 0-2.716-1.761 9.091 9.091 0 0 0-.888-.46zM15.806 8.096c.09-.04.153-.064.194-.078V6c-.358 0-.735.149-.997.264-.297.13-.676.326-1.077.555a37.817 37.817 0 0 0-2.878 1.864C8.9 10.201 8.5 10.5 6.293 12.293a.999.999 0 1 0 1.414 1.414c2.294-1.707 2.394-1.908 4.495-3.39a35.088 35.088 0 0 1 2.716-1.761c.365-.209.65-.357.888-.46zM7 24a1 1 0 0 1 1-1h16a1 1 0 0 1 0 2H8a1 1 0 0 1-1-1z" /><path d="M16 22a1 1 0 0 1-1-1v-7a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1zM21 22a1 1 0 0 1-1-1v-7a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1zM11 22a1 1 0 0 1-1-1v-7a1 1 0 0 1 2 0v7a1 1 0 0 1-1 1z" />
+              </svg>
+              <span>Money</span>
             </a>
           </li>
           <li>
@@ -504,6 +535,126 @@
           </section>
         </div>
       </section>
+      <section id="money" class="content" aria-label="Money" hidden>
+        <p id="money-status" class="page-note" role="status">Loading the money page…</p>
+        <div id="money-content" class="wide" hidden>
+          <dl id="money-numbers" class="program-stats"></dl>
+          <section id="money-programs" class="panel" aria-labelledby="money-programs-title">
+            <div class="panel-head">
+              <h2 id="money-programs-title">Running programs</h2>
+              <form id="money-by">
+                <fieldset class="switch">
+                  <legend>Rank by</legend>
+                  <label><input type="radio" name="by" value="received" checked />Received</label>
+                  <label><input type="radio" name="by" value="left" />Balance now</label>
+                </fieldset>
+              </form>
+            </div>
+            <p class="panel-note">Received is everything that came in, including transfers from Hack Club itself. Programs are matched to their HCB account by name.</p>
+            <table class="board">
+              <thead class="for-readers">
+                <tr><th scope="col">Rank</th><th scope="col">Program</th><th scope="col">Share of first place</th><th scope="col">Amount</th></tr>
+              </thead>
+              <tbody id="money-programs-rows"></tbody>
+            </table>
+            <button type="button" id="money-programs-more" class="program-link panel-more" hidden></button>
+          </section>
+          <div class="project-panels">
+            <section id="money-income" class="panel" aria-labelledby="money-income-title">
+              <h2 id="money-income-title">Just came in</h2>
+              <p class="panel-note"></p>
+              <ul class="movements"></ul>
+            </section>
+            <section id="money-purchases" class="panel" aria-labelledby="money-purchases-title">
+              <h2 id="money-purchases-title">Just bought</h2>
+              <p class="panel-note"></p>
+              <ul class="movements"></ul>
+            </section>
+          </div>
+          <section class="panel" aria-labelledby="money-kinds-title">
+            <h2 id="money-kinds-title">Where the money is now</h2>
+            <ul id="money-kinds" class="hour-groups"></ul>
+          </section>
+          <section id="money-list" class="panel list-panel" aria-labelledby="money-list-title">
+            <h2 id="money-list-title">All organizations</h2>
+            <form id="money-filters" class="project-filters plain-filters" role="search">
+              <label class="filter">Search
+                <input type="search" name="q" placeholder="Name" autocomplete="off" />
+              </label>
+              <label class="filter">Kind
+                <select name="kind"><option value="">All kinds</option></select>
+              </label>
+              <label class="filter">Sort by
+                <select name="sort">
+                  <option value="">Most received</option>
+                  <option value="left">Highest balance</option>
+                  <option value="newest">Newest</option>
+                  <option value="name">Name</option>
+                </select>
+              </label>
+            </form>
+            <div class="projects-summary">
+              <p id="money-summary" role="status"></p>
+              <button type="button" id="money-clear" class="text-button" hidden>Clear filters</button>
+            </div>
+            <table id="money-table" class="accounts" hidden>
+              <thead>
+                <tr><th scope="col">Organization</th><th scope="col">Received</th><th scope="col">Balance</th></tr>
+              </thead>
+              <tbody id="money-rows"></tbody>
+            </table>
+            <button type="button" id="money-more" class="program-link panel-more" hidden>Show more</button>
+          </section>
+        </div>
+      </section>
+      <section id="open-source" class="content" aria-label="Open source" hidden>
+        <p id="open-source-status" class="page-note" role="status">Loading the repos…</p>
+        <div id="open-source-content" class="wide" hidden>
+          <dl id="open-source-numbers" class="program-stats"></dl>
+          <div class="project-panels">
+            <section class="panel" aria-labelledby="task-title">
+              <h2 id="task-title">Tasks you can help with</h2>
+              <p id="task-note" class="panel-note"></p>
+              <ul id="task-list" class="movements"></ul>
+              <button type="button" id="task-more" class="program-link panel-more" hidden></button>
+            </section>
+            <section class="panel" aria-labelledby="repo-languages-title">
+              <h2 id="repo-languages-title">Languages</h2>
+              <ul id="repo-languages" class="hour-groups"></ul>
+            </section>
+          </div>
+          <section id="repos" class="list-panel" aria-label="All repos">
+            <form id="repo-filters" class="project-filters archive-filters" role="search">
+              <label class="filter">Search
+                <input type="search" name="q" placeholder="Name or description" autocomplete="off" />
+              </label>
+              <label class="filter">Language
+                <select name="language"><option value="">All languages</option></select>
+              </label>
+              <label class="filter">Show
+                <select name="show">
+                  <option value="">Everything</option>
+                  <option value="active">Active in the last year</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </label>
+              <label class="filter">Sort by
+                <select name="sort">
+                  <option value="">Recently updated</option>
+                  <option value="stars">Most stars</option>
+                  <option value="name">Name</option>
+                </select>
+              </label>
+            </form>
+            <div class="projects-summary">
+              <p id="repo-summary" role="status"></p>
+              <button type="button" id="repo-clear" class="text-button" hidden>Clear filters</button>
+            </div>
+            <ul id="repo-list" class="project-list"></ul>
+            <button type="button" id="repo-more" class="program-link panel-more" hidden></button>
+          </section>
+        </div>
+      </section>
       <section id="country" class="content" aria-labelledby="country-name" hidden>
         <p id="country-status" class="page-note" role="status">Loading the country…</p>
         <div id="country-content" class="wide" hidden>
@@ -586,6 +737,19 @@
           <h3 id="settings-parts-title">On the dashboard</h3>
           <ul id="settings-parts" class="settings-parts" aria-labelledby="settings-parts-title"></ul>
           <p id="settings-status" class="settings-status" role="status"></p>
+          <details id="settings-data">
+            <summary>Your data</summary>
+            <p>This site keeps your name, your Slack name and ID, and what you chose here: the dashboard's name and parts, the programs you follow or mute, and which news you have seen. Other people can't see any of it.</p>
+            <button type="button" id="delete-start" class="program-link program-link-slack">Delete my data</button>
+            <div id="delete-confirm" hidden>
+              <p><strong>Delete all of it and log out on every device? This can't be undone.</strong></p>
+              <div class="program-links">
+                <button type="button" id="delete-yes" class="program-link">Delete</button>
+                <button type="button" id="delete-no" class="program-link program-link-slack">Keep it</button>
+              </div>
+            </div>
+            <p id="delete-status" class="settings-status" role="status"></p>
+          </details>
         </div>
         <details id="settings-about">
           <summary>About</summary>
@@ -595,6 +759,8 @@
             <div><dt>Approved projects</dt><dd><a href="https://ships.hackclub.com" target="_blank" rel="noopener noreferrer">Ships</a>, every hour, about the last 90 days</dd></div>
             <div><dt>People and hours</dt><dd><a href="https://hackatime.hackclub.com" target="_blank" rel="noopener noreferrer">Hackatime</a>, every 5 minutes</dd></div>
             <div><dt>Hackathons</dt><dd><a href="https://hackathons.hackclub.com" target="_blank" rel="noopener noreferrer">Hack Club Hackathons</a>, every hour</dd></div>
+            <div><dt>Money</dt><dd><a href="https://hcb.hackclub.com" target="_blank" rel="noopener noreferrer">HCB</a>, twice a day, the latest movements every 5 minutes</dd></div>
+            <div><dt>Hack Club's repos</dt><dd><a href="https://github.com/hackclub" target="_blank" rel="noopener noreferrer">GitHub</a>, every 30 minutes</dd></div>
             <div><dt>Repo details</dt><dd><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>, once a day</dd></div>
             <div><dt>Drawings</dt><dd><a href="https://github.com/hackclub/site" target="_blank" rel="noopener noreferrer">hackclub.com</a>, GPL-3.0</dd></div>
             <div><dt>Icons</dt><dd><a href="https://github.com/hackclub/icons" target="_blank" rel="noopener noreferrer">Hack Club Icons</a></dd></div>

@@ -32,6 +32,7 @@ export function startSettings(signedIn, onName) {
     dialog.showModal();
   });
   closable(dialog);
+  startDeleting();
 
   nameForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -39,6 +40,40 @@ export function startSettings(signedIn, onName) {
     if (!saved) return;
     nameForm.elements.dashboardName.value = saved.dashboardName;
     onName(saved.dashboardName);
+  });
+}
+
+function startDeleting() {
+  const start = byId("delete-start");
+  const confirm = byId("delete-confirm");
+  const status = byId("delete-status");
+  const ask = (asking) => {
+    start.hidden = asking;
+    confirm.hidden = !asking;
+    status.textContent = "";
+  };
+  start.addEventListener("click", () => {
+    ask(true);
+    byId("delete-no").focus();
+  });
+  byId("delete-no").addEventListener("click", () => {
+    ask(false);
+    start.focus();
+  });
+  dialog.addEventListener("close", () => ask(false));
+  byId("delete-yes").addEventListener("click", async (event) => {
+    event.target.disabled = true;
+    try {
+      // A change that is still being saved goes first.
+      await saving;
+      const response = await fetch("/api/account/delete", { method: "POST" });
+      if (!response.ok) throw new Error(`Deleting answered ${response.status}`);
+      location.assign("/");
+    } catch (error) {
+      console.error(error);
+      status.textContent = "Couldn't delete your data. Try again.";
+      event.target.disabled = false;
+    }
   });
 }
 

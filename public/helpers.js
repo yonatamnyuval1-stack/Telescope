@@ -101,6 +101,38 @@ export function shortDate(date) {
   return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
+export function ago(date) {
+  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 60000));
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${count(minutes, "minute")} ago`;
+  if (minutes < 24 * 60) return `${count(Math.floor(minutes / 60), "hour")} ago`;
+  const days = Math.floor(minutes / (24 * 60));
+  return days < 30 ? `${count(days, "day")} ago` : `on ${formatDate(date)}`;
+}
+
+export function dollars(amount) {
+  return amount.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  });
+}
+
+// A small picture that leaves its colored place empty when it's missing or broken.
+export function picture(address, className = "avatar") {
+  const frame = document.createElement("span");
+  frame.className = className;
+  if (!address) return frame;
+  const image = document.createElement("img");
+  image.alt = "";
+  image.loading = "lazy";
+  image.referrerPolicy = "no-referrer";
+  image.addEventListener("error", () => image.remove());
+  image.src = address;
+  frame.append(image);
+  return frame;
+}
+
 // Lower case and without accents, for searching.
 export function plainText(value) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

@@ -1,4 +1,4 @@
-import { countdown, formatDate, getJson, pair } from "/helpers.js";
+import { countdown, dollars, formatDate, getJson, outsideLink, pair } from "/helpers.js";
 import { drawProgram } from "/program-art.js";
 
 const FORMATS = { online: "Online", "in-person": "In person", both: "Online and in person" };
@@ -62,9 +62,18 @@ function facts(program) {
     ["Location", program.location],
     ["What you can make", program.projectTypes.join(", ")],
     ["Requirements", program.requirements],
+    ...moneyFacts(program.money),
   ]
     .filter(([, value]) => value)
     .map(([label, value]) => pair(label, value));
+}
+
+function moneyFacts(money) {
+  if (!money?.received) return [];
+  return [
+    ["Money received", dollars(money.received)],
+    ["Balance now", outsideLink(`${dollars(money.left)} on HCB`, money.address)],
+  ];
 }
 
 function numbers(stats, days) {

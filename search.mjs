@@ -2,11 +2,11 @@ import { countryCode } from "./countries.mjs";
 import { filterChoices, matchProjects, nameKey, plainText } from "./projects.mjs";
 
 const SHORTEST = 2;
-const SHOWN = { programs: 5, countries: 3, hackathons: 4, projects: 6 };
+const SHOWN = { programs: 5, countries: 3, hackathons: 4, projects: 6, repos: 3, organizations: 3 };
 const STATUS_ORDER = ["ongoing", "upcoming", "ended"];
 
 // Groups with the closest names come first, and so do the closest names inside each group.
-export function searchEverything(query, { programs, hackathons, approved }) {
+export function searchEverything(query, { programs, hackathons, approved, repos, organizations }) {
   const wanted = plainText(query).trim().replace(/\s+/g, " ");
   if (wanted.length < SHORTEST) return [];
 
@@ -15,6 +15,8 @@ export function searchEverything(query, { programs, hackathons, approved }) {
     group("countries", approved ? findCountries(wanted, approved) : []),
     group("hackathons", findHackathons(wanted, hackathons)),
     group("projects", approved ? findProjects(wanted, approved) : []),
+    group("repos", findNamed(wanted, repos)),
+    group("organizations", findNamed(wanted, organizations)),
   ]
     .filter(({ total }) => total)
     .sort((a, b) => b.closeness - a.closeness);
@@ -67,6 +69,14 @@ function findProjects(wanted, approved) {
       closeness: Math.max(closeness(item.title, wanted), ...item.authors.map((author) => closeness(author, wanted))),
     }))
     .sort((a, b) => b.closeness - a.closeness || b.item.approvedAt - a.item.approvedAt);
+}
+
+// Equal matches stay in the order they arrived.
+function findNamed(wanted, items) {
+  return items
+    .map((item) => ({ item, closeness: closeness(item.name, wanted) }))
+    .filter((found) => found.closeness)
+    .sort((a, b) => b.closeness - a.closeness);
 }
 
 // 4 for the same name, 3 for its beginning, 2 for the beginning of a word in it, 1 for anywhere else.

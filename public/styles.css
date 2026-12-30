@@ -1136,6 +1136,10 @@ a.menu-tab {
   font-weight: 700;
 }
 
+.program-facts a {
+  color: #c4213a;
+}
+
 .program-stats {
   display: grid;
   grid-auto-flow: column;
@@ -2172,6 +2176,11 @@ a.timeline-name:hover {
   font-weight: 500;
 }
 
+#settings-data > .program-link,
+#settings-data .program-links {
+  margin-top: 1.4vh;
+}
+
 .settings-name {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -2580,6 +2589,191 @@ a.timeline-name:hover {
   padding-block: 0;
 }
 
+/* Short lists of things that just happened */
+.movements {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(14px, 2vh, 24px);
+  list-style: none;
+}
+
+.movements li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2vh 2vh;
+  padding: 1.1vh 0;
+  border-top: 1px solid #f3e0e3;
+}
+
+.movements li:first-child {
+  border-top: 0;
+}
+
+.movements a {
+  color: #1f2d3d;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.movements a:hover {
+  color: #c4213a;
+}
+
+.movement-amount {
+  font-weight: 700;
+}
+
+.movement-detail {
+  grid-column: 1 / -1;
+  color: #5b6b7c;
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+.hour-groups .text-button {
+  text-align: left;
+  justify-self: start;
+  color: #1f2d3d;
+}
+
+.hour-groups .text-button:hover {
+  color: #c4213a;
+}
+
+/* Leaves room for the top bar when a click jumps here */
+.list-panel {
+  scroll-margin-top: 14vh;
+}
+
+#repo-list {
+  margin-top: 2.6vh;
+}
+
+.plain-filters {
+  grid-template-columns: 1.7fr repeat(2, 1fr);
+  max-width: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.accounts {
+  width: 100%;
+  margin-top: 1.6vh;
+  border-collapse: collapse;
+  font-size: clamp(14px, 2vh, 24px);
+}
+
+.accounts[hidden] {
+  display: none;
+}
+
+.accounts :is(th, td) {
+  padding: 1vh 0 1vh 2vh;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.accounts :is(th, td):first-child {
+  width: 100%;
+  max-width: 0;
+  padding-left: 0;
+  text-align: left;
+}
+
+.accounts thead th {
+  color: #5b6b7c;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.accounts tbody tr {
+  border-top: 1px solid #f3e0e3;
+}
+
+.accounts th > div {
+  display: flex;
+  align-items: center;
+  gap: 1.4vh;
+}
+
+.accounts th > div > div {
+  min-width: 0;
+}
+
+.accounts a {
+  display: block;
+  overflow: hidden;
+  color: #1f2d3d;
+  text-decoration: none;
+  text-overflow: ellipsis;
+}
+
+.accounts a:hover {
+  color: #c4213a;
+  text-decoration: underline;
+}
+
+.account-kind {
+  display: block;
+  overflow: hidden;
+  color: #5b6b7c;
+  font-size: 0.85em;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.account-logo {
+  flex: none;
+  width: 5vh;
+  height: 5vh;
+  min-width: 34px;
+  min-height: 34px;
+  overflow: hidden;
+  border-radius: 1vh;
+  background: #fbdfe3;
+}
+
+.account-logo:has(img) {
+  background: none;
+}
+
+/* Without a logo, the first letter of the name */
+.account-logo:not(:has(img))::before {
+  content: attr(data-letter);
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #c4213a;
+  font-size: 1.2em;
+  font-weight: 800;
+}
+
+.account-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Ten flags have to fit beside the page on a short window too */
+@media (min-width: 1001px) and (max-height: 760px) {
+  .menu-title {
+    padding-top: 1.6vh;
+    font-size: clamp(30px, 6.4vh, 80px);
+  }
+
+  .menu-list {
+    gap: 0.9vh;
+    margin-top: 1.6vh;
+  }
+
+  .menu-tab {
+    --tab-height: 6vh;
+  }
+}
+
 /* Only a phone needs these */
 .menu-open,
 .menu-identity,
@@ -2770,6 +2964,10 @@ a.timeline-name:hover {
     padding: 16px;
   }
 
+  .plain-filters {
+    padding: 0;
+  }
+
   .hackers {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2936,6 +3134,10 @@ a.timeline-name:hover {
     grid-column: 1 / -1;
   }
 
+  .plain-filters .filter:last-child {
+    grid-column: auto;
+  }
+
   .panel {
     padding: 18px 16px 20px;
   }
@@ -3022,6 +3224,36 @@ a.timeline-name:hover {
   .board .board-time {
     width: 1%;
     padding-right: 0;
+  }
+
+  /* The amounts go under the name, which needs the whole line */
+  .accounts tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 12px 0;
+  }
+
+  .accounts thead {
+    display: none;
+  }
+
+  .accounts tbody :is(th, td) {
+    padding: 0;
+    text-align: left;
+  }
+
+  .accounts tbody th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .accounts td::before {
+    content: attr(data-label) " ";
+    color: #5b6b7c;
+    font-weight: 500;
   }
 
   /* Pressing a week shows its number in the line above */

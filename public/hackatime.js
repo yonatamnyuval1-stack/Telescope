@@ -1,4 +1,4 @@
-import { count, getJson, outsideLink, pair, rankRow } from "/helpers.js";
+import { count, getJson, outsideLink, pair, picture, rankRow } from "/helpers.js";
 
 const REFRESH = 5 * 60 * 1000;
 const PEOPLE_SHOWN = 24;
@@ -108,20 +108,6 @@ function line(className, content) {
   paragraph.dir = "auto";
   paragraph.append(content);
   return paragraph;
-}
-
-function picture(address) {
-  const frame = document.createElement("span");
-  frame.className = "avatar";
-  if (!address) return frame;
-  const image = document.createElement("img");
-  image.alt = "";
-  image.loading = "lazy";
-  image.referrerPolicy = "no-referrer";
-  image.addEventListener("error", () => image.remove());
-  image.src = address;
-  frame.append(image);
-  return frame;
 }
 
 async function loadBoard(start = 0) {

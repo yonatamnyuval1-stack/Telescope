@@ -103,7 +103,7 @@ async function readCommits(response) {
   };
 }
 
-async function ask(address, accept = "application/vnd.github+json") {
+export async function ask(address, accept = "application/vnd.github+json") {
   if (Date.now() < limitedUntil) throw new LimitReached();
   const headers = { Accept: accept, "User-Agent": "hackclub-dash" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;

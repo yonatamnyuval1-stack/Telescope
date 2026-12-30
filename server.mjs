@@ -8,7 +8,9 @@ import { countryName } from "./countries.mjs";
 import { repoDetails, repoReadme } from "./github.mjs";
 import { hackathonList, loadHackathons } from "./hackathons.mjs";
 import { history, leaderboard, overview, startHistory } from "./hackatime.mjs";
+import { findOrganizations, latestMovements, moneyFacts, moneyOf, organizations } from "./money.mjs";
 import { newsEvents, noticesFor, recordNews } from "./news.mjs";
+import { loadOpenSource, openTasks, readyRepos } from "./open-source.mjs";
 import {
   compareHours,
   filterChoices,
@@ -31,7 +33,18 @@ const PREFERRED_PORT = Number(process.env.PORT || 47821);
 const SESSION_SECRET = process.env.SESSION_SECRET || "dev-session-secret";
 const DATA_DIR = path.join(root, "data");
 const PUBLIC_DIR = path.join(root, "public");
-const PAGES = new Set(["/", "/programs", "/projects", "/hackatime", "/stats", "/calendar", "/archive", "/hackathons"]);
+const PAGES = new Set([
+  "/",
+  "/programs",
+  "/projects",
+  "/hackatime",
+  "/stats",
+  "/calendar",
+  "/archive",
+  "/hackathons",
+  "/money",
+  "/open-source",
+]);
 
 // Official Hack Club Events API: https://hackclub.com/api/v1/docs
 const PROGRAMS_URL = "https://hackclub.com/api/v1/events";
@@ -51,6 +64,9 @@ const HOME_PARTS = ["numbers", "ending", "starting", "week", "projects", "hackat
 // What a person chose for themselves, kept with their account.
 const SETTINGS = ["dashboardName", "home", "follows", "seen"];
 const NEWS_EVERY = 10 * 60 * 1000;
+// How long a login lasts, in seconds.
+const SESSION_LASTS = 60 * 60 * 24 * 30;
+const CLEAN_EVERY = 6 * 60 * 60 * 1000;
 const SEEN_KEPT = 500;
 // Far more than any settings need.
 const LONGEST_BODY = 100 * 1024;
@@ -86,6 +102,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/auth/logout") return logout(req, res);
     if (url.pathname === "/api/session") return sendSession(req, res);
     if (url.pathname === "/api/settings" && req.method === "POST") return await saveSettings(req, res);
+    if (url.pathname === "/api/account/delete" && req.method === "POST") return deleteAccount(req, res);
     if (url.pathname === "/api/programs") return await sendPrograms(res);
 
     if (url.pathname === "/api/news") return await sendNews(url, req, res);
@@ -95,6 +112,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/calendar") return await sendCalendar(res);
     if (url.pathname === "/api/archive") return await sendArchive(res);
     if (url.pathname === "/api/stats") return await sendStats(res);
+    if (url.pathname === "/api/money") return await sendMoney(res);
+    if (url.pathname === "/api/money/organizations") return sendOrganizations(url, res);
+    if (url.pathname === "/api/money/movements") return await sendMovements(res);
+    if (url.pathname === "/api/open-source") return await sendOpenSource(res);
 
     if (url.pathname === "/api/hackathons") return await sendHackathons(res);
     const hackathonImage = url.pathname.match(/^\/api\/hackathons\/([\w-]+)\/(logo|banner)$/);
@@ -141,8 +162,14 @@ const server = http.createServer(async (req, res) => {
 
 listenOnFreePort(PREFERRED_PORT);
 startHistory();
+// The first copy of these takes from seconds to minutes, so it starts before anyone asks.
+organizations();
+latestMovements();
+loadOpenSource();
 lookForNews();
 setInterval(lookForNews, NEWS_EVERY).unref();
+removeOldSessions();
+setInterval(removeOldSessions, CLEAN_EVERY).unref();
 
 function listenOnFreePort(port) {
   const onError = (error) => {
@@ -182,7 +209,7 @@ function startLogin(req, res) {
   authorize.searchParams.set("client_id", clientId);
   authorize.searchParams.set("redirect_uri", callbackUri(req));
   authorize.searchParams.set("response_type", "code");
-  authorize.searchParams.set("scope", "openid profile email name slack_id");
+  authorize.searchParams.set("scope", "openid profile name slack_id");
   authorize.searchParams.set("state", state);
 
   res.writeHead(302, {
@@ -265,7 +292,7 @@ async function finishLogin(url, req, res) {
   res.writeHead(302, {
     Location: "/",
     "Set-Cookie": [
-      cookie("session", sign(sessionId), 60 * 60 * 24 * 30),
+      cookie("session", sign(sessionId), SESSION_LASTS),
       cookie("oauth_state", "", 0),
     ],
   });
@@ -280,6 +307,19 @@ function logout(req, res) {
     "Set-Cookie": cookie("session", "", 0),
   });
   res.end();
+}
+
+// Everything kept about a person, and their logins on every device.
+function deleteAccount(req, res) {
+  const { sessionId, session } = signedIn(req);
+  if (!session) return sendJson(res, 401, { error: "Not signed in" });
+  deleteSession(sessionId);
+  if (session.identityId) {
+    for (const id of sessionIds()) if (readSession(id)?.identityId === session.identityId) deleteSession(id);
+    fs.rmSync(userPath(session.identityId), { force: true });
+  }
+  res.setHeader("Set-Cookie", cookie("session", "", 0));
+  sendJson(res, 200, { ok: true });
 }
 
 function sendSession(req, res) {
@@ -352,6 +392,7 @@ async function sendProgram(slug, res) {
     location: program.inPerson?.location || "",
     projectTypes: program.projectTypes || [],
     requirements: program.requirements || "",
+    money: moneyOf(program),
   });
 }
 
@@ -437,6 +478,8 @@ async function sendSearch(url, res) {
     programs,
     hackathons: hackathons.filter((hackathon) => hackathon.address),
     approved,
+    repos: readyRepos(),
+    organizations: organizations() || [],
   });
   for (const group of groups) {
     if (group.kind === "projects") group.items = group.items.map((project) => projectCard(project, pages));
@@ -538,6 +581,39 @@ async function sendStats(res) {
   const approved = await loadProjects();
   if (!approved) return sendJson(res, 502, { error: "Approved projects are unavailable" });
   sendJson(res, 200, statsOf(approved));
+}
+
+// Before the first list of organizations is ready there is nothing to show yet, which isn't an error.
+async function sendMoney(res) {
+  const all = organizations();
+  if (!all) return sendJson(res, 200, { collecting: true });
+  const list = await loadPrograms();
+  const running = list ? launchedPrograms(list).filter((program) => program.status === "ongoing") : [];
+  sendJson(res, 200, {
+    ...moneyFacts(all),
+    programs: running
+      .map((program) => ({ name: program.name, slug: program.slug, money: moneyOf(program) }))
+      .filter(({ money }) => money)
+      .map(({ name, slug, money }) => ({ name, slug, received: money.received, left: money.left })),
+  });
+}
+
+function sendOrganizations(url, res) {
+  const all = organizations();
+  if (!all) return sendJson(res, 503, { error: "The organizations are still being collected" });
+  sendJson(res, 200, findOrganizations(all, url.searchParams));
+}
+
+async function sendMovements(res) {
+  const movements = await latestMovements();
+  if (!movements) return sendJson(res, 502, { error: "HCB is unavailable" });
+  sendJson(res, 200, movements);
+}
+
+async function sendOpenSource(res) {
+  const openSource = await loadOpenSource();
+  if (!openSource) return sendJson(res, 502, { error: "GitHub is unavailable" });
+  sendJson(res, 200, { repos: openSource.repos, tasks: openTasks(openSource) });
 }
 
 async function sendLeaderboard(url, res) {
@@ -769,7 +845,7 @@ function serveStatic(pathname, res) {
     }
 
     res.writeHead(200, { "Content-Type": contentType(filePath), "Cache-Control": "no-cache" });
-    res.end(data);
+    res.end(relative === "/index.html" ? data.toString("utf8").replace("{{APP_URL}}", APP_URL) : data);
   });
 }
 
@@ -779,6 +855,7 @@ function contentType(filePath) {
   if (filePath.endsWith(".js")) return "text/javascript; charset=utf-8";
   if (filePath.endsWith(".json")) return "application/json; charset=utf-8";
   if (filePath.endsWith(".svg")) return "image/svg+xml";
+  if (filePath.endsWith(".png")) return "image/png";
   if (filePath.endsWith(".woff2")) return "font/woff2";
   return "application/octet-stream";
 }
@@ -900,6 +977,21 @@ function readSession(id) {
 
 function deleteSession(id) {
   fs.rmSync(sessionPath(id), { force: true });
+}
+
+function sessionIds() {
+  return fs
+    .readdirSync(DATA_DIR)
+    .filter((name) => /^[0-9a-f]{48}\.json$/.test(name))
+    .map((name) => path.basename(name, ".json"));
+}
+
+// Saving a setting renews the file but not the cookie, so a file this old can't belong to a working login.
+function removeOldSessions() {
+  for (const id of sessionIds()) {
+    const saved = fs.statSync(sessionPath(id), { throwIfNoEntry: false });
+    if (saved && Date.now() - saved.mtimeMs > SESSION_LASTS * 1000) deleteSession(id);
+  }
 }
 
 function callbackUri(req) {

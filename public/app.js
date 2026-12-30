@@ -12,7 +12,8 @@ const authRetry = document.getElementById("auth-retry");
 
 const session = await fetch("/api/session").then((response) => response.json());
 
-dashboardName.textContent = session.dashboardName || "";
+// Until a person names their dashboard, the bar shows the site's own name.
+dashboardName.textContent = session.dashboardName || "Telescope";
 
 if (session.authenticated && session.profile) {
   officialName.textContent = session.profile.officialName || "";
@@ -63,6 +64,12 @@ async function openPage() {
   } else if (location.pathname === "/archive") {
     const { showArchive } = await import("/archive.js");
     showArchive();
+  } else if (location.pathname === "/money") {
+    const { showMoney } = await import("/money.js");
+    showMoney();
+  } else if (location.pathname === "/open-source") {
+    const { showOpenSource } = await import("/open-source.js");
+    showOpenSource();
   } else if (tab === "/programs") {
     const { showProgram } = await import("/program.js");
     showProgram(location.pathname.split("/")[2]);
