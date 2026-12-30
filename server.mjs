@@ -59,6 +59,10 @@ const IMAGE_HEADERS = {
 };
 const MAKER_PROJECTS = 3;
 const COUNTRY_HACKATHONS = 6;
+// An average of fewer projects than this says little about a program.
+const ENOUGH_PROJECTS = 5;
+// The list of programs doesn't wait longer than this for the approved projects.
+const PROJECTS_PATIENCE = 2000;
 // The parts of the dashboard in their usual order. Everyone can hide them or change the order.
 const HOME_PARTS = ["numbers", "ending", "starting", "week", "projects", "hackathons"];
 // What a person chose for themselves, kept with their account.
@@ -370,7 +374,19 @@ async function sendPrograms(res) {
   const list = await loadPrograms();
   if (!list) return sendJson(res, 502, { error: "Hack Club programs are unavailable" });
   const running = launchedPrograms(list).filter((program) => program.status === "ongoing");
-  sendJson(res, 200, { programs: running.map(programCard) });
+  const approved = await Promise.race([loadProjects(), wait(PROJECTS_PATIENCE)]);
+  sendJson(res, 200, {
+    programs: running.map((program) => {
+      const stats = approved?.byProgram[nameKey(program.name)];
+      return {
+        ...programCard(program),
+        description: program.description || "",
+        types: program.projectTypes || [],
+        end: program.endDate || "",
+        hours: stats?.projects >= ENOUGH_PROJECTS ? stats.averageHours : null,
+      };
+    }),
+  });
 }
 
 async function sendProgram(slug, res) {

@@ -1926,6 +1926,29 @@ a.timeline-name:hover {
   grid-template-columns: 1.7fr repeat(3, 1fr);
 }
 
+.program-filters {
+  grid-template-columns: 1.7fr repeat(4, 1fr);
+}
+
+#programs-list {
+  margin-top: 2.6vh;
+}
+
+.programs-unclear {
+  max-width: 129.8vh;
+  margin: 3.4vh auto 0;
+  padding: 1.8vh 2.2vh;
+  border-radius: 2.4vh;
+  background: #fff;
+  color: #1f2d3d;
+  font: 600 clamp(14px, 2vh, 24px) / 1.5 "Gabarito", sans-serif;
+  box-shadow: 0 1px 1px rgba(60, 10, 20, 0.25), 0 4px 10px rgba(60, 10, 20, 0.2);
+}
+
+.programs-unclear a {
+  color: #c4213a;
+}
+
 .hackathon-groups {
   margin-top: 2.6vh;
 }
@@ -2916,7 +2939,8 @@ a.timeline-name:hover {
   .project-dashboard,
   .project-filters,
   .program-banner,
-  .program-stats {
+  .program-stats,
+  .programs-unclear {
     max-width: none;
   }
 
@@ -2957,6 +2981,10 @@ a.timeline-name:hover {
 
   .project-filters:not(.archive-filters) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .program-filters .filter:first-child {
+    grid-column: span 2;
   }
 
   .project-filters {
@@ -3134,7 +3162,8 @@ a.timeline-name:hover {
     grid-column: 1 / -1;
   }
 
-  .plain-filters .filter:last-child {
+  .plain-filters .filter:last-child,
+  .program-filters .filter:last-child {
     grid-column: auto;
   }
 
