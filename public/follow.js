@@ -5,12 +5,16 @@ const menu = document.getElementById("follow");
 const form = menu.querySelector("form");
 const status = menu.querySelector("[role=status]");
 const buttonTemplate = document.getElementById("program-settings");
+// What is chosen on the page, and what the server has already saved.
 let follows = {};
+let kept = {};
+let saving = Promise.resolve();
 // The program whose menu is open, with its button and its label on the square.
 let current = null;
 
 export function startFollows(saved) {
   follows = { ...saved };
+  kept = { ...saved };
   form.addEventListener("change", save);
   form.addEventListener("submit", (event) => event.preventDefault());
 }
@@ -59,10 +63,20 @@ function showChoice({ program, button, label }) {
   button.setAttribute("aria-label", [`${program.name} notifications`, text.toLowerCase()].filter(Boolean).join(", "));
 }
 
-async function save() {
+// The square changes right away. The changes are sent one at a time, in the order they were made.
+function save() {
   const choice = current;
-  const { id } = choice.program;
   const notify = form.elements.notify.value;
+  follows[choice.program.id] = notify;
+  showChoice(choice);
+  status.textContent = "";
+  saving = saving.then(() => send(choice, notify));
+}
+
+async function send(choice, notify) {
+  const { id } = choice.program;
+  // A newer choice for the same program has its own turn, and its own message.
+  const isLatest = () => follows[id] === notify;
   try {
     const response = await fetch("/api/settings", {
       method: "POST",
@@ -70,14 +84,16 @@ async function save() {
       body: JSON.stringify({ program: { id, notify } }),
     });
     if (!response.ok) throw new Error(`Settings answered ${response.status}`);
-    follows[id] = notify;
-    showChoice(choice);
-    if (current === choice) status.textContent = "Saved";
+    kept[id] = notify;
+    if (current === choice && isLatest()) status.textContent = "Saved";
     document.dispatchEvent(new Event("followchange"));
   } catch (error) {
     console.error(error);
+    if (!isLatest()) return;
+    follows[id] = kept[id] || "normal";
+    showChoice(choice);
     if (current !== choice) return;
-    form.elements.notify.value = follows[id] || "normal";
+    form.elements.notify.value = follows[id];
     status.textContent = "Couldn't save. Try again.";
   }
 }

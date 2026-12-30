@@ -52,6 +52,8 @@ const HOME_PARTS = ["numbers", "ending", "starting", "week", "projects", "hackat
 const SETTINGS = ["dashboardName", "home", "follows", "seen"];
 const NEWS_EVERY = 10 * 60 * 1000;
 const SEEN_KEPT = 500;
+// Far more than any settings need.
+const LONGEST_BODY = 100 * 1024;
 const HOME_ROW = 3;
 const HOME_STARTING = 4;
 // More than the dashboard shows, because the last day depends on where the reader is.
@@ -66,6 +68,12 @@ const imageRequests = new Map();
 let PORT = PREFERRED_PORT;
 let APP_URL = (process.env.APP_URL || "").replace(/\/$/, "");
 let REDIRECT_URI = "";
+
+// Online, a secret that is written in the code would let anyone sign a login.
+if (APP_URL.startsWith("https:") && [undefined, "", "change-me"].includes(process.env.SESSION_SECRET)) {
+  console.error("Set SESSION_SECRET in .env to a long random text before putting the site online.");
+  process.exit(1);
+}
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -867,7 +875,12 @@ function readUser(id) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on("data", (chunk) => chunks.push(chunk));
+    let length = 0;
+    req.on("data", (chunk) => {
+      length += chunk.length;
+      if (length > LONGEST_BODY) reject(new Error("The request is too long"));
+      else chunks.push(chunk);
+    });
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
@@ -898,7 +911,8 @@ function callbackUri(req) {
 }
 
 function cookie(name, value, maxAge) {
-  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+  const secure = APP_URL.startsWith("https:") ? "; Secure" : "";
+  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
 function readCookie(req, name) {
