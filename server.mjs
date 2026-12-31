@@ -2,6 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { archiveFacts, archiveOf, calendarOf, endingSoon, startingSoon } from "./calendar.mjs";
 import { countryName } from "./countries.mjs";
@@ -44,6 +45,7 @@ const PAGES = new Set([
   "/hackathons",
   "/money",
   "/open-source",
+  "/sky",
 ]);
 
 // Official Hack Club Events API: https://hackclub.com/api/v1/docs
@@ -75,6 +77,8 @@ const SEEN_KEPT = 500;
 // Far more than any settings need.
 const LONGEST_BODY = 100 * 1024;
 const HOME_ROW = 3;
+// Projects approved this recently twinkle on the star map.
+const FRESH = 7 * 24 * 60 * 60 * 1000;
 const HOME_STARTING = 4;
 // More than the dashboard shows, because the last day depends on where the reader is.
 const HOME_ENDING = 12;
@@ -83,6 +87,7 @@ const HACKATIME_PATIENCE = 3000;
 
 let programs = null;
 let programsRequest = null;
+let sky = null;
 const imageRequests = new Map();
 
 let PORT = PREFERRED_PORT;
@@ -135,6 +140,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/projects") return await sendProjects(url, res);
 
     if (url.pathname === "/api/projects/filters") return await sendProjectFilters(res);
+    if (url.pathname === "/api/sky") return await sendSky(req, res);
 
     const project = url.pathname.match(/^\/api\/projects\/(rec\w+)(?:\/(image|repo|readme))?$/);
     if (project?.[2] === "image") return await sendProjectImage(project[1], res);
@@ -654,6 +660,31 @@ async function sendProjectFilters(res) {
   const approved = await loadProjects();
   if (!approved) return sendJson(res, 502, { error: "Approved projects are unavailable" });
   sendJson(res, 200, filterChoices(approved));
+}
+
+// Every approved project in as few letters as possible: id, program, title, hours, and whether it's new.
+async function sendSky(req, res) {
+  const approved = await loadProjects();
+  if (!approved) return sendJson(res, 502, { error: "Approved projects are unavailable" });
+  if (sky?.approved !== approved) {
+    const pages = await programPages();
+    const programs = new Map();
+    const stars = approved.projects.map((project) => {
+      const { program, title } = projectCard(project, pages);
+      if (!programs.has(program)) programs.set(program, programs.size);
+      const isFresh = Date.now() - project.approvedAt < FRESH;
+      return [project.id, programs.get(program), title || `${program} project`, project.hours || 0, isFresh ? 1 : 0];
+    });
+    const body = Buffer.from(JSON.stringify({ days: approved.days, programs: [...programs.keys()], stars }));
+    sky = { approved, body, zipped: zlib.gzipSync(body) };
+  }
+  const zips = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+  res.writeHead(200, {
+    "Content-Type": "application/json; charset=utf-8",
+    Vary: "Accept-Encoding",
+    ...(zips && { "Content-Encoding": "gzip" }),
+  });
+  res.end(zips ? sky.zipped : sky.body);
 }
 
 async function sendProjectPage(id, res) {

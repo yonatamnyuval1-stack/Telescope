@@ -288,9 +288,37 @@
         <div class="projects-summary">
           <p id="projects-summary" role="status"></p>
           <button type="button" id="projects-clear" class="text-button" hidden>Clear filters</button>
+          <a class="program-link" href="/sky">See them as stars</a>
         </div>
         <ul id="projects-list" class="project-list"></ul>
         <nav id="projects-pages" class="pages" aria-label="Pages of projects"></nav>
+      </section>
+      <section id="sky" class="content sky" aria-label="Star map" hidden>
+        <div class="sky-head">
+          <div>
+            <p id="sky-status" role="status">Loading the stars…</p>
+            <p class="sky-hint">Brighter stars took more hours. <span id="sky-twinkle">The ones that twinkle were approved in the last 7 days.</span></p>
+          </div>
+          <a href="/projects">Back to the list</a>
+        </div>
+        <div id="sky-holder" class="sky-holder">
+          <canvas id="sky-canvas" tabindex="0" role="img" aria-label="Every approved project as a star, grouped by program. The projects page has the same projects as a list." hidden></canvas>
+          <div id="sky-tools" hidden>
+            <label class="sky-choice"><span class="for-readers">Fly to a program</span>
+              <select id="sky-program"><option value="">All programs</option></select>
+            </label>
+            <div class="sky-zoom" id="sky-zoom">
+              <button type="button" id="sky-closer" aria-label="Zoom in">+</button>
+              <button type="button" id="sky-farther" aria-label="Zoom out">−</button>
+              <button type="button" id="sky-all">All</button>
+            </div>
+          </div>
+          <div id="sky-card" class="sky-card" hidden>
+            <p id="sky-card-title" class="sky-card-title" dir="auto"></p>
+            <p id="sky-card-about"></p>
+            <a id="sky-card-open" class="program-link">Open project</a>
+          </div>
+        </div>
       </section>
       <template id="project-card">
         <li class="project">
@@ -365,7 +393,12 @@
       <section id="hackatime" class="content" aria-label="Hackatime" hidden>
         <div class="wide">
           <dl id="hackatime-numbers" class="program-stats" hidden></dl>
-          <section class="panel" aria-labelledby="hacking-title">
+          <section id="live" class="panel" aria-labelledby="live-title" hidden>
+            <h2 id="live-title">Where people are hacking right now</h2>
+            <p id="live-reading" class="panel-note"></p>
+            <div id="live-map" class="map live-map"></div>
+          </section>
+          <section id="hacking" class="panel list-panel" aria-labelledby="hacking-title">
             <div class="panel-head">
               <h2 id="hacking-title">Hacking now</h2>
               <label class="filter">Country

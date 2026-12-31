@@ -1,4 +1,5 @@
 import { count, getJson, outsideLink, pair, picture, rankRow } from "/helpers.js";
+import { startLiveMap } from "/live-map.js";
 
 const REFRESH = 5 * 60 * 1000;
 const PEOPLE_SHOWN = 24;
@@ -12,6 +13,9 @@ const rows = byId("board-rows");
 const moreRows = byId("board-more");
 
 let people = [];
+// How many people are hacking in each country, by its code.
+let totals = new Map();
+let drawLights;
 let showEveryone = false;
 let latest = 0;
 let typing;
@@ -20,10 +24,7 @@ export function showHackatime() {
   document.title = "Hackatime";
   byId("hackatime").hidden = false;
 
-  country.addEventListener("change", () => {
-    showEveryone = false;
-    drawPeople();
-  });
+  country.addEventListener("change", chooseCountry);
   morePeople.addEventListener("click", () => {
     showEveryone = true;
     drawPeople();
@@ -47,6 +48,41 @@ export function showHackatime() {
   }, REFRESH);
 }
 
+function chooseCountry() {
+  showEveryone = false;
+  drawPeople();
+  drawMap();
+}
+
+async function drawMap() {
+  byId("live").hidden = !totals.size;
+  if (!totals.size) return;
+  try {
+    drawLights ??= startLiveMap(byId("live-map"), {
+      onPoint: readMap,
+      onPick: (code) => {
+        country.value = country.value === code ? "" : code;
+        chooseCountry();
+        if (country.value) byId("hacking").scrollIntoView({ block: "nearest" });
+      },
+    });
+    (await drawLights)(totals, country.value);
+    readMap();
+  } catch (error) {
+    // The next refresh tries again.
+    drawLights = null;
+    console.error(error);
+    byId("live-reading").textContent = "Couldn't load the map.";
+  }
+}
+
+function readMap(code = country.value) {
+  const place = totals.get(code);
+  byId("live-reading").textContent = place
+    ? `${place.name}: ${count(place.people, "person", "people")}`
+    : `${count(totals.size, "country", "countries")} right now. Pick one to see who is hacking there.`;
+}
+
 async function loadOverview() {
   try {
     const { hacking, dayHours, weekHours, people: found } = await getJson("/api/hackatime");
@@ -63,6 +99,7 @@ async function loadOverview() {
     people = found;
     fillCountries();
     drawPeople();
+    drawMap();
   } catch (error) {
     console.error(error);
     if (!people.length) byId("hacking-status").textContent = "Couldn't reach Hackatime. Refresh the page to try again.";
@@ -71,7 +108,7 @@ async function loadOverview() {
 
 function fillCountries() {
   const chosen = country.value;
-  const totals = new Map();
+  totals = new Map();
   for (const { country: code, countryName } of people) {
     if (!code) continue;
     totals.set(code, { name: countryName, people: (totals.get(code)?.people || 0) + 1 });

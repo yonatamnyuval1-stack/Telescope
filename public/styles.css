@@ -770,6 +770,7 @@ a.menu-tab {
 
 .projects-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
   gap: 1em;
@@ -2780,6 +2781,204 @@ a.timeline-name:hover {
   object-fit: contain;
 }
 
+/* Every approved project as a star. The page is exactly as tall as the screen, so the wheel only zooms. */
+.sky:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  height: 90vh;
+  min-height: 420px;
+  padding-top: 3.4vh;
+  padding-bottom: 3vh;
+}
+
+.sky-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.4vh 2vh;
+  margin-bottom: 1.6vh;
+  color: #1f2d3d;
+  font: 700 clamp(16px, 2.2vh, 28px) "Gabarito", sans-serif;
+}
+
+.sky-head p {
+  margin: 0;
+}
+
+.sky-head a {
+  color: #c4213a;
+}
+
+.sky-holder {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 0.7vh solid #fff;
+  border-radius: 2.4vh;
+  background: #0b0c12;
+  color: #fff;
+  font-family: "Gabarito", sans-serif;
+  box-shadow: 0 1px 1px rgba(60, 10, 20, 0.25), 0 4px 10px rgba(60, 10, 20, 0.2);
+}
+
+.sky-holder canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sky-holder canvas:active {
+  cursor: grabbing;
+}
+
+.sky-holder canvas:focus-visible {
+  outline: 3px solid #338eda;
+  outline-offset: -3px;
+}
+
+.sky-choice select,
+.sky-zoom button {
+  height: clamp(38px, 5vh, 60px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.2vh;
+  background: rgba(16, 17, 26, 0.82);
+  color: #f4f0e6;
+  font: 700 clamp(15px, 1.9vh, 22px) "Gabarito", sans-serif;
+  cursor: pointer;
+}
+
+.sky-choice select {
+  position: absolute;
+  top: 1.6vh;
+  left: 1.6vh;
+  max-width: min(60%, 34vh);
+  min-width: 180px;
+  padding: 0 0.6em;
+}
+
+.sky-zoom {
+  position: absolute;
+  right: 1.6vh;
+  bottom: 1.6vh;
+  display: grid;
+  gap: 0.8vh;
+}
+
+.sky-zoom button {
+  min-width: clamp(38px, 5vh, 60px);
+  padding: 0 0.6em;
+}
+
+.sky-zoom button:hover {
+  background: #ec3750;
+  border-color: #ec3750;
+  color: #fff;
+}
+
+.sky-choice select:focus-visible,
+.sky-zoom button:focus-visible {
+  outline: 3px solid #338eda;
+  outline-offset: 2px;
+}
+
+.sky-hint {
+  margin-top: 0.35em;
+  color: #5b6b7c;
+  font-size: clamp(13px, 1.7vh, 18px);
+  font-weight: 500;
+}
+
+.sky-card {
+  position: absolute;
+  width: max-content;
+  max-width: min(320px, 80%);
+  padding: 0.6em 0.9em;
+  border-radius: 1.2vh;
+  background: #fff;
+  color: #1f2d3d;
+  font-size: clamp(14px, 1.9vh, 22px);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.sky-card-touch {
+  pointer-events: auto;
+}
+
+.sky-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sky-card .sky-card-title {
+  font-weight: 800;
+}
+
+.sky-card .program-link:not([hidden]) {
+  display: block;
+  margin-top: 0.6em;
+  text-align: center;
+}
+
+/* A light in every country where somebody is hacking */
+.live-map {
+  margin-bottom: 0;
+}
+
+.live-map .live-land {
+  fill: #f3dfe2;
+}
+
+.live-map .live-land[data-code] {
+  fill: #f3b9c2;
+}
+
+.live-map .live-land.live-chosen {
+  fill: #e58c9a;
+}
+
+.live-map .live-light {
+  fill: #ec3750;
+}
+
+.live-map .live-light.live-chosen {
+  fill: #1f2d3d;
+}
+
+.live-map .live-wave {
+  fill: #ec3750;
+  stroke: none;
+  opacity: 0.35;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: live-wave 2.4s ease-out infinite;
+}
+
+@keyframes live-wave {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-map .live-wave {
+    animation: none;
+    transform: scale(1.5);
+  }
+}
+
 /* Ten flags have to fit beside the page on a short window too */
 @media (min-width: 1001px) and (max-height: 760px) {
   .menu-title {
@@ -2930,8 +3129,42 @@ a.timeline-name:hover {
     font-weight: 800;
   }
 
+  main {
+    min-height: calc(100dvh - var(--bar));
+  }
+
   .content {
     padding: 28px 14px 40px;
+  }
+
+  .sky:not([hidden]) {
+    height: calc(100dvh - var(--bar));
+    min-height: 300px;
+    padding: 20px 10px 12px;
+  }
+
+  .sky-holder {
+    border-width: 4px;
+    border-radius: 18px;
+  }
+
+  .sky-choice select {
+    top: 10px;
+    left: 10px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .sky-zoom {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .sky-zoom button {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 10px;
   }
 
   /* These follow the height of the screen, which is short on a phone held sideways */

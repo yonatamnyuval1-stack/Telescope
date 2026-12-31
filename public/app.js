@@ -32,7 +32,7 @@ if (session.authenticated && session.profile) {
 async function openPage() {
   // The page of one program or project still belongs to its list's tab.
   const section = location.pathname.split("/")[1];
-  const tab = section === "countries" ? "/stats" : `/${section}`;
+  const tab = { countries: "/stats", sky: "/projects" }[section] || `/${section}`;
   document.querySelector(`a.menu-tab[href="${tab}"]`)?.setAttribute("aria-current", "page");
   document.getElementById("menu").hidden = false;
   import("/menu.js").then(({ startMenu }) => startMenu());
@@ -70,6 +70,9 @@ async function openPage() {
   } else if (location.pathname === "/open-source") {
     const { showOpenSource } = await import("/open-source.js");
     showOpenSource();
+  } else if (location.pathname === "/sky") {
+    const { showSky } = await import("/sky.js");
+    showSky();
   } else if (tab === "/programs") {
     const { showProgram } = await import("/program.js");
     showProgram(location.pathname.split("/")[2]);
